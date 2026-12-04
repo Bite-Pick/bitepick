@@ -35,7 +35,10 @@ class MyReviewListScreen extends ConsumerWidget {
             itemCount: reviews.length,
             itemBuilder: (context, index) {
               final review = reviews[index];
-              return ReviewItem.myReview(review);
+              return ReviewItem.myReview(
+                review,
+                showDivider: index != reviews.length - 1,
+              );
             },
             separatorBuilder: (context, index) => Gaps.h16,
           ).margin(top: MgSizes.md);
