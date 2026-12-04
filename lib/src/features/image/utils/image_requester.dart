@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
-import 'package:magambell/src/core/utils/talker_instance.dart';
 
 class ImageRequester {
   factory ImageRequester() => _singleton;
@@ -32,23 +31,16 @@ class ImageRequester {
   }) async {
     final picker = ImagePicker();
 
-    try {
-      final pickedFiles = await picker.pickMultiImage(
-        maxWidth: maxWidth,
-        maxHeight: maxHeight,
-        imageQuality: quality,
-        // iOS에서 HEIC를 자동으로 JPEG로 변환하도록 설정
-        requestFullMetadata: false,
-      );
+    // NSItemProviderError 등의 예외는 호출부에서 처리
+    final pickedFiles = await picker.pickMultiImage(
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      imageQuality: quality,
+      // iOS에서 HEIC를 자동으로 JPEG로 변환하도록 설정
+      requestFullMetadata: false,
+    );
 
-      if (pickedFiles.isEmpty) return [];
-
-      return pickedFiles.map((xFile) => File(xFile.path)).toList();
-    } catch (e) {
-      // NSItemProviderError 등의 에러가 발생해도 빈 리스트 반환
-      talker.error(e);
-      return [];
-    }
+    return pickedFiles.map((xFile) => File(xFile.path)).toList();
   }
 
   /// 이미지 선택 및 리사이즈
