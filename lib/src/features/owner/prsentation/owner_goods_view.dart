@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/constants/index.dart';
@@ -5,6 +7,7 @@ import 'package:magambell/src/core/extensions/widget_extension.dart';
 import 'package:magambell/src/core/router/app_router.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
 import 'package:magambell/src/core/theme/mg_text_style.dart';
+import 'package:magambell/src/core/utils/talker_instance.dart';
 import 'package:magambell/src/features/goods/presentation/goods_edit_screen.dart';
 import 'package:magambell/src/features/image/data/repositories/presigned_image_repository.dart';
 import 'package:magambell/src/features/image/domain/entities/local_image.dart';
@@ -74,7 +77,16 @@ class _OwnerGoodsViewState extends ConsumerState<OwnerGoodsView> {
             Future<void> pickImages() async {
               final remaining = _maxImages - images.length;
               if (remaining <= 0) return;
-              final files = await ImageRequester().pickMultipleFilesFromGallery();
+              final List<File> files;
+              try {
+                files = await ImageRequester().pickMultipleFilesFromGallery();
+              } catch (e, stackTrace) {
+                talker.error('이미지 선택 오류', e, stackTrace);
+                if (context.mounted) {
+                  ToastPresentor.error(context, '이미지 선택 중 오류가 발생했습니다');
+                }
+                return;
+              }
               if (files.isEmpty) return;
               setState(() {
                 for (final file in files.take(remaining)) {

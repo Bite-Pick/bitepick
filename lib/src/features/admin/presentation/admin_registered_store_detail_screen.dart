@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +12,7 @@ import 'package:magambell/src/core/extensions/datetime_extension.dart';
 import 'package:magambell/src/core/extensions/widget_extension.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
 import 'package:magambell/src/core/theme/mg_text_style.dart';
+import 'package:magambell/src/core/utils/talker_instance.dart';
 import 'package:magambell/src/features/admin/data/dtos/registered_store.dto.dart';
 import 'package:magambell/src/features/admin/data/repositories/admin_repository.dart';
 import 'package:magambell/src/features/auth/presenation/owner/widgets/owner_info_section.dart';
@@ -277,11 +280,18 @@ class _AdminRegisteredStoreDetailScreenState
   Future<void> _pickStoreImages() async {
     final remaining = _maxStoreImages - _storeImages.length;
     if (remaining <= 0) return;
-    final files = await ImageRequester().pickMultipleFilesFromGallery(
-      quality: 85,
-      maxWidth: 1920,
-      maxHeight: 1920,
-    );
+    final List<File> files;
+    try {
+      files = await ImageRequester().pickMultipleFilesFromGallery(
+        quality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+    } catch (e, stackTrace) {
+      talker.error('이미지 선택 오류', e, stackTrace);
+      if (mounted) ToastPresentor.error(context, '이미지 선택 중 오류가 발생했습니다');
+      return;
+    }
     if (files.isEmpty) return;
     setState(() {
       for (final file in files.take(remaining)) {
