@@ -23,9 +23,15 @@ import 'package:magambell/src/widgets/mg_button.dart';
 import 'package:magambell/src/widgets/toast_presentor.dart';
 
 class OwnerGoodsView extends ConsumerStatefulWidget {
-  const OwnerGoodsView({super.key, this.store, this.onStoreOpenTap});
+  const OwnerGoodsView({
+    super.key, 
+    this.store, 
+    this.onStoreOpenTap,
+    this.saleStatusOverride,
+  });
   final Store? store;
   final VoidCallback? onStoreOpenTap;
+  final bool? saleStatusOverride;
 
   @override
   ConsumerState<OwnerGoodsView> createState() => _OwnerGoodsViewState();
@@ -349,7 +355,7 @@ class _OwnerGoodsViewState extends ConsumerState<OwnerGoodsView> {
       onRetry: () => ref.invalidate(ownerStoreProvider),
       builder: (store) {
         if (store == null || store.goodsList.isEmpty) return OwnerGoodsEmptyScreen();
-        final saleStatus = store.goodsList[0].saleStatus == "ON";
+        final saleStatus = widget.saleStatusOverride ?? store.goodsList[0].saleStatus == "ON";
         final showBottomBar = activeReplyId != null || !saleStatus;
         final subscriberCount = ref.watch(
           storeSubscriberCountProvider(storeId: store.storeId),
