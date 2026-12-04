@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/constants/index.dart';
@@ -473,6 +474,8 @@ class _OwnerGoodsViewState extends ConsumerState<OwnerGoodsView> {
                                   ),
                                   content: Text("가게 오픈하기"),
                                 ).primary().margin(horizontal: MgSizes.md),
+                                if (defaultTargetPlatform == TargetPlatform.android)
+                                  Gaps.h16,
                               ],
                             ),
                           ),
