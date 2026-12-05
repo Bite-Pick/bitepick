@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -91,8 +90,8 @@ Future<void> runMagamBellApp() async {
 
       try {
         await NOverlayImage.fromByteArray(Uint8List(1), cacheKey: 'cache_dir_init');
-      } catch (e) {
-        talker.info('[NaverMap] image cache init failed: $e');
+      } catch (e, s) {
+        await GlobalErrorHandler().onError(e, s);
       }
 
       // Shorebird 자동 업데이트 확인

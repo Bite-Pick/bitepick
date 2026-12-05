@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:magambell/src/constants/index.dart';
 import 'package:magambell/src/core/router/app_router.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
+import 'package:magambell/src/core/utils/global_error_handler.dart';
 import 'package:magambell/src/features/address/presentation/select_service_region_screen.dart';
 import 'package:magambell/src/features/goods/data/dtos/store_list.dto.dart';
 import 'package:magambell/src/features/home/presentation/home_screen.controller.dart';
@@ -51,6 +52,7 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   String? _selectedStoreId;
   double _currentZoom = 14.0;
   List<StoreListDTO> _currentStores = [];
+  List<StoreListDTO> _latestStores = [];
   StoreListDTO? _bottomSheetStore;
   bool _tooltipVisible = false;
 
@@ -137,7 +139,8 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
           .valueOrNull
           ?.storeGoodsList;
       if (stores != null && stores.isNotEmpty) {
-        _refreshStoreMarkers(stores);
+        _latestStores = stores;
+        _refreshStoreMarkers();
       }
     });
   }
@@ -180,10 +183,12 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
   static Future<void> _markerQueue = Future.value();
 
-  Future<void> _refreshStoreMarkers(List<StoreListDTO> stores) {
+  Future<void> _refreshStoreMarkers() {
     return _markerQueue = _markerQueue
-        .then((_) => _applyStoreMarkers(stores))
-        .catchError((Object e) => debugPrint('marker refresh failed: $e'));
+        .then((_) => _applyStoreMarkers(_latestStores))
+        .catchError(
+          (Object e, StackTrace s) => GlobalErrorHandler().onError(e, s),
+        );
   }
 
   Future<void> _applyStoreMarkers(List<StoreListDTO> stores) async {
@@ -263,7 +268,7 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       )..setPivot(const NPoint(0.5, 0.35)),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _refreshStoreMarkers(_currentStores);
+      if (mounted) _refreshStoreMarkers();
     });
   }
 
@@ -273,7 +278,7 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       _bottomSheetStore = null;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _refreshStoreMarkers(_currentStores);
+      if (mounted) _refreshStoreMarkers();
     });
   }
 
@@ -353,7 +358,8 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
     if (requestId != _fetchStoresRequestId) return;
     if (!mounted) return;
-    _refreshStoreMarkers(stores);
+    _latestStores = stores;
+    _refreshStoreMarkers();
 
     // 예약가능 필터와 무관하게, 범위 안에 매장이 있는지로 배너 노출을 결정한다.
     var hasStoreInBounds = stores.isNotEmpty;
