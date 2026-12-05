@@ -178,7 +178,15 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     } catch (_) {}
   }
 
-  Future<void> _refreshStoreMarkers(List<StoreListDTO> stores) async {
+  static Future<void> _markerQueue = Future.value();
+
+  Future<void> _refreshStoreMarkers(List<StoreListDTO> stores) {
+    return _markerQueue = _markerQueue
+        .then((_) => _applyStoreMarkers(stores))
+        .catchError((Object e) => debugPrint('marker refresh failed: $e'));
+  }
+
+  Future<void> _applyStoreMarkers(List<StoreListDTO> stores) async {
     final controller = _mapController;
     if (controller == null || !_mapReady) return;
 
