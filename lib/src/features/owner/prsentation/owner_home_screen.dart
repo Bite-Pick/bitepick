@@ -145,14 +145,16 @@ class _OwnerHomeScreenState extends ConsumerState<OwnerHomeScreen>
                         children: [
                           OwnerGoodsView(
                             saleStatusOverride: _optimisticSaleStatus,
-                            onStoreOpenTap: () {
-                              if (store == null) return;
-                              _showQuantityConfirmDialog(
-                                store.goodsList[0].goodsId ?? "",
-                                store.goodsList[0],
-                                store.goodsImageList,
-                              );
-                            },
+                            onStoreOpenTap: _isTogglingStatus
+                                ? null
+                                : () {
+                                    if (store == null) return;
+                                    _showQuantityConfirmDialog(
+                                      store.goodsList[0].goodsId ?? "",
+                                      store.goodsList[0],
+                                      store.goodsImageList,
+                                    );
+                                  },
                           ),
                           OwnerOrderListView(),
                         ],
