@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_naver_map/flutter_naver_map.dart' show NLatLngBounds;
 import 'package:magambell/src/core/network/api_client.dart';
 import 'package:magambell/src/core/utils/shared_preference_store.dart';
+import 'package:magambell/src/features/address/domain/entities/nearby_service_area.dart';
 import 'package:magambell/src/features/address/data/dtos/region.dto.dart';
 import 'package:magambell/src/features/address/domain/entities/address.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -83,6 +85,33 @@ class RegionRepository {
 
     return true;
   }
+
+  Future<List<NearbyServiceArea>> getNearbyServiceAreas({
+    required double latitude,
+    required double longitude,
+    NLatLngBounds? otherAreaBounds,
+  }) async {
+    final res = await _dio.get(
+      '/v1/store/map/service-areas',
+      queryParameters: {
+        'latitude': latitude, 
+        'longitude': longitude,
+        if (otherAreaBounds != null) ...{
+          'mode': 'OTHER',
+          'swLatitude': otherAreaBounds.southWest.latitude,
+          'swLongitude': otherAreaBounds.southWest.longitude,
+          'neLatitude': otherAreaBounds.northEast.latitude,
+          'neLongitude': otherAreaBounds.northEast.longitude,
+        },
+      },
+    );
+    if (res.data['status'] != 'OK') return [];
+    final list = res.data['data']?['serviceAreas'] as List?;
+    if (list == null) return [];
+    return list
+        .map((json) => NearbyServiceArea.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
 }
 
 @riverpod
@@ -94,3 +123,19 @@ RegionRepository regionRepository(Ref ref) {
 Future<List<Address>> serviceAddresses(Ref ref) {
   return ref.watch(regionRepositoryProvider).getServiceAddresses();
 }
+
+@riverpod
+Future<List<NearbyServiceArea>> nearbyServiceAreas(
+  Ref ref, {
+    required double latitude,
+    required double longitude,
+    NLatLngBounds? otherAreaBounds,
+  }) {
+    return ref
+        .watch(regionRepositoryProvider)
+        .getNearbyServiceAreas(
+          latitude: latitude,
+          longitude: longitude,
+          otherAreaBounds: otherAreaBounds,
+        );
+  }
