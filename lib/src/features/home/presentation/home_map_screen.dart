@@ -9,14 +9,15 @@ import 'package:magambell/src/constants/index.dart';
 import 'package:magambell/src/core/router/app_router.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
 import 'package:magambell/src/features/address/presentation/select_service_region_screen.dart';
+import 'package:magambell/src/features/address/domain/entities/nearby_service_area.dart';
+import 'package:magambell/src/features/home/presentation/widgets/nearby_service_area_bottom_sheet.dart';
 import 'package:magambell/src/features/goods/data/dtos/store_list.dto.dart';
 import 'package:magambell/src/features/home/presentation/home_screen.controller.dart';
 import 'package:magambell/src/features/store/data/repositories/store_repository.dart';
 import 'package:magambell/src/features/home/presentation/widgets/map_icon_floating_button.dart';
 import 'package:magambell/src/features/home/presentation/widgets/map_view_floating_button.dart';
 import 'package:magambell/src/features/home/presentation/widgets/my_location_marker.dart';
-import 'package:magambell/src/features/home/presentation/widgets/map_tooltip_marker.dart';
-import 'package:magambell/src/features/home/presentation/widgets/non_service_area_banner.dart';
+import 'package:magambell/src/features/home/presentation/widgets/area_banner.dart';
 import 'package:magambell/src/features/home/presentation/widgets/home_app_bar.dart';
 import 'package:magambell/src/features/home/presentation/widgets/home_filter_bar.dart';
 import 'package:magambell/src/features/home/presentation/widgets/search_in_area_button.dart';
@@ -26,6 +27,7 @@ import 'package:magambell/src/features/home/presentation/widgets/store_pin_marke
 import 'package:magambell/src/widgets/base_scaffold.dart';
 import 'package:magambell/src/widgets/base_svg_icon.dart';
 import 'package:magambell/src/widgets/toast_presentor.dart';
+import 'package:magambell/src/widgets/mg_bottomsheet.dart';
 
 class HomeMapRoute extends GoRouteData {
   const HomeMapRoute();
@@ -52,19 +54,17 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   double _currentZoom = 14.0;
   List<StoreListDTO> _currentStores = [];
   StoreListDTO? _bottomSheetStore;
-  bool _tooltipVisible = false;
+  NLatLngBounds? _lastSearchBounds;
 
   // 비서비스 지역 UI 상태
   bool _bannerVisible = false;
   bool _serviceAreaChipDismissed = false;
   bool _showSearchAreaButton = false;
   bool _isAppInitiatedMove = false;
-  Timer? _tooltipTimer;
   Timer? _mapFetchDebounceTimer;
   int _fetchStoresRequestId = 0;
 
   static const _myLocationMarkerId = 'my_location';
-  static const _tooltipMarkerId = 'service_tooltip';
   static const _tooltipPosition = NLatLng(37.3243773830569, 127.107505020642);
   static const _labelHideZoom = 12.0;
   static const _storeMarkerPrefix = 'store_';
@@ -74,7 +74,6 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
   @override
   void dispose() {
-    _tooltipTimer?.cancel();
     _mapFetchDebounceTimer?.cancel();
     _mapReady = false;
     super.dispose();
@@ -83,15 +82,6 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   /// 현재 지도 범위 안에 매장이 하나도 없으면 안내 배너를 보여준다.
   void _updateBannerVisibility(bool hasStoreInBounds) {
     if (mounted) setState(() => _bannerVisible = !hasStoreInBounds);
-  }
-
-  Future<void> _onBannerCtaTapped() async {
-    if (_mapController == null) return;
-    _isAppInitiatedMove = true;
-    await _mapController!.updateCamera(
-      NCameraUpdate.withParams(target: _tooltipPosition, zoom: 13),
-    );
-    await _showTooltip();
   }
 
   void _onMapReady(NaverMapController controller) {
@@ -130,7 +120,6 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       );
       if (!mounted) return;
       _mapReady = true;
-      _showTooltip();
       _fetchMapStores();
       final stores = ref
           .read(homeScreenControllerProvider)
@@ -141,41 +130,33 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       }
     });
   }
+  
+  Future<void> _onServiceAreaBannerTapped({required bool isOtherArea}) async {
+    final bounds = _lastSearchBounds;
+    if (bounds == null) return;
 
-  Future<void> _showTooltip() async {
-    _tooltipTimer?.cancel();
-    if (_tooltipVisible) {
-      _tooltipTimer = Timer(const Duration(seconds: 3), _hideTooltip);
-      return;
-    }
-    final controller = _mapController;
-    if (controller == null || !_mapReady || !mounted) return;
-    final icon = await NOverlayImage.fromWidget(
-      widget: _lockTextScale(
-        const MapTooltipMarker(label: '현재 죽전 지역 서비스 중'),
+    final area = await MgBottomsheet.show<NearbyServiceArea>(
+      context,
+      (context, _) => NearbyServiceAreaBottomSheet(
+        latitude:
+            (bounds.southWest.latitude + bounds.northEast.latitude) / 2,
+        longitude:
+            (bounds.southWest.longitude + bounds.northEast.longitude) / 2,
+        otherAreaBounds: isOtherArea ? bounds : null,
       ),
-      size: const Size(165, 45),
-      context: context,
+      height: 300,
     );
-    if (!mounted || !_mapReady) return;
-    _tooltipVisible = true;
-    await controller.addOverlay(
-      NMarker(id: _tooltipMarkerId, position: _tooltipPosition)
-        ..setIcon(icon)
-        ..setAnchor(const NPoint(0.5, 1.0))
-        ..setGlobalZIndex(300000),
-    );
-    _tooltipTimer = Timer(const Duration(seconds: 3), _hideTooltip);
-  }
 
-  Future<void> _hideTooltip() async {
-    if (!_tooltipVisible) return;
-    _tooltipVisible = false;
-    try {
-      await _mapController?.deleteOverlay(
-        NOverlayInfo(type: NOverlayType.marker, id: _tooltipMarkerId),
-      );
-    } catch (_) {}
+    final controller = _mapController;
+    if (!mounted || area == null || controller == null) return;
+
+    _isAppInitiatedMove = true;
+    await controller.updateCamera(
+      NCameraUpdate.withParams(
+        target: NLatLng(area.latitude, area.longitude),
+        zoom: 13,
+      )
+    );
   }
 
   Future<void> _refreshStoreMarkers(List<StoreListDTO> stores) async {
@@ -345,6 +326,7 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
     if (requestId != _fetchStoresRequestId) return;
     if (!mounted) return;
+    _lastSearchBounds = bounds;
     _refreshStoreMarkers(stores);
 
     // 예약가능 필터와 무관하게, 범위 안에 매장이 있는지로 배너 노출을 결정한다.
@@ -458,11 +440,13 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                       .read(homeScreenControllerProvider.notifier)
                       .toggleOnlyAvailable(),
                 ),
-                if (_bannerVisible)
-                  NonServiceAreaBanner(
-                    serviceAreaLabel: '죽전',
-                    onCtaTapped: _onBannerCtaTapped,
-                  ),
+                _bannerVisible 
+                  ? AreaBanner.noStore(
+                      onCtaTapped: () => _onServiceAreaBannerTapped(isOtherArea: false),
+                    )
+                  : AreaBanner.otherArea(
+                      onCtaTapped: () => _onServiceAreaBannerTapped(isOtherArea: true),
+                    ),
                 Expanded(
                   child: Stack(
                     children: [
