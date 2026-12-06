@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/constants/index.dart';
@@ -26,9 +27,15 @@ import 'package:magambell/src/widgets/mg_button.dart';
 import 'package:magambell/src/widgets/toast_presentor.dart';
 
 class OwnerGoodsView extends ConsumerStatefulWidget {
-  const OwnerGoodsView({super.key, this.store, this.onStoreOpenTap});
+  const OwnerGoodsView({
+    super.key, 
+    this.store, 
+    this.onStoreOpenTap,
+    this.saleStatusOverride,
+  });
   final Store? store;
   final VoidCallback? onStoreOpenTap;
+  final bool? saleStatusOverride;
 
   @override
   ConsumerState<OwnerGoodsView> createState() => _OwnerGoodsViewState();
@@ -361,7 +368,7 @@ class _OwnerGoodsViewState extends ConsumerState<OwnerGoodsView> {
       onRetry: () => ref.invalidate(ownerStoreProvider),
       builder: (store) {
         if (store == null || store.goodsList.isEmpty) return OwnerGoodsEmptyScreen();
-        final saleStatus = store.goodsList[0].saleStatus == "ON";
+        final saleStatus = widget.saleStatusOverride ?? store.goodsList[0].saleStatus == "ON";
         final showBottomBar = activeReplyId != null || !saleStatus;
         final subscriberCount = ref.watch(
           storeSubscriberCountProvider(storeId: store.storeId),
@@ -485,6 +492,8 @@ class _OwnerGoodsViewState extends ConsumerState<OwnerGoodsView> {
                                   ),
                                   content: Text("가게 오픈하기"),
                                 ).primary().margin(horizontal: MgSizes.md),
+                                if (defaultTargetPlatform == TargetPlatform.android)
+                                  Gaps.h16,
                               ],
                             ),
                           ),
