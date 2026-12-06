@@ -42,8 +42,8 @@ class AreaBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: backgroundColor,
         border: borderColor == null
@@ -55,18 +55,20 @@ class AreaBanner extends StatelessWidget {
         children: [
           BaseSvgIcon.megaphone(size: 20, color: foregroundColor),
           const SizedBox(width: 4),
-          Text(
-            message,
-            style: TextStyle(
-              fontFamily: 'Pretendard',
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              height: 1.5,
-              letterSpacing: -0.325,
-              color: foregroundColor,
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                fontFamily: 'Pretendard',
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                height: 1.5,
+                letterSpacing: -0.325,
+                color: foregroundColor,
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 4),
           GestureDetector(
             onTap: onCtaTapped,
             child: Row(

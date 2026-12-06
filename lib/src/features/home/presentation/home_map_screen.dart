@@ -79,11 +79,6 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     super.dispose();
   }
 
-  /// 현재 지도 범위 안에 매장이 하나도 없으면 안내 배너를 보여준다.
-  void _updateBannerVisibility(bool hasStoreInBounds) {
-    if (mounted) setState(() => _bannerVisible = !hasStoreInBounds);
-  }
-
   void _onMapReady(NaverMapController controller) {
     _mapReady = false;
     _mapController = controller;
@@ -326,7 +321,6 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
 
     if (requestId != _fetchStoresRequestId) return;
     if (!mounted) return;
-    _lastSearchBounds = bounds;
     _refreshStoreMarkers(stores);
 
     // 예약가능 필터와 무관하게, 범위 안에 매장이 있는지로 배너 노출을 결정한다.
@@ -348,7 +342,10 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       }
       if (requestId != _fetchStoresRequestId || !mounted) return;
     }
-    _updateBannerVisibility(hasStoreInBounds);
+    setState(() {
+      _lastSearchBounds = bounds;
+      _bannerVisible = !hasStoreInBounds;
+    });
   }
 
   Future<void> _onGpsPressed() async {
@@ -440,13 +437,14 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                       .read(homeScreenControllerProvider.notifier)
                       .toggleOnlyAvailable(),
                 ),
-                _bannerVisible 
-                  ? AreaBanner.noStore(
-                      onCtaTapped: () => _onServiceAreaBannerTapped(isOtherArea: false),
-                    )
-                  : AreaBanner.otherArea(
-                      onCtaTapped: () => _onServiceAreaBannerTapped(isOtherArea: true),
-                    ),
+                if (_lastSearchBounds != null)
+                  _bannerVisible 
+                    ? AreaBanner.noStore(
+                        onCtaTapped: () => _onServiceAreaBannerTapped(isOtherArea: false),
+                      )
+                    : AreaBanner.otherArea(
+                        onCtaTapped: () => _onServiceAreaBannerTapped(isOtherArea: true),
+                      ),
                 Expanded(
                   child: Stack(
                     children: [

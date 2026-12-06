@@ -44,6 +44,18 @@ class NearbyServiceAreaBottomSheet extends ConsumerWidget {
             child: MgAsyncAnimatedSwitcher(
               asyncValue: ref.watch(provider),
               onRetry: () => ref.invalidate(provider),
+              errorBuilder: (_, __) => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('지역을 불러오지 못했어요'),
+                    TextButton(
+                      onPressed: () => ref.invalidate(provider),
+                      child: const Text('다시 시도'),
+                    ),
+                  ],
+                )
+              ),
               emptyBuilder: () =>
                   Center(child: Text('다른 서비스 지역이 아직 없어요')),
               builder: (areas) => Column(

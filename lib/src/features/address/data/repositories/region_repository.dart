@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart' show NLatLngBounds;
 import 'package:magambell/src/core/network/api_client.dart';
+import 'package:magambell/src/core/network/api_exception.dart';
 import 'package:magambell/src/core/utils/shared_preference_store.dart';
 import 'package:magambell/src/features/address/domain/entities/nearby_service_area.dart';
 import 'package:magambell/src/features/address/data/dtos/region.dto.dart';
@@ -105,9 +106,10 @@ class RegionRepository {
         },
       },
     );
-    if (res.data['status'] != 'OK') return [];
     final list = res.data['data']?['serviceAreas'] as List?;
-    if (list == null) return [];
+    if (res.data['status'] != 'OK' || list == null) {
+      throw ApiResponseException();
+    }
     return list
         .map((json) => NearbyServiceArea.fromJson(json as Map<String, dynamic>))
         .toList();
