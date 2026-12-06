@@ -337,7 +337,8 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             );
         hasStoreInBounds = allStoresInBounds.isNotEmpty;
       } catch (_) {
-        // 확인에 실패하면 잘못된 안내를 띄우지 않도록 매장이 있는 것으로 본다.
+        // 확인에 실패하면 '매장 없음'으로 단정하지 않는다.
+        // 매장이 있는 것으로 간주해 노란 배너를 보여주는 것이 의도한 동작이다.
         hasStoreInBounds = true;
       }
       if (requestId != _fetchStoresRequestId || !mounted) return;
