@@ -58,7 +58,8 @@ class NearbyServiceAreaBottomSheet extends ConsumerWidget {
               ),
               emptyBuilder: () =>
                   Center(child: Text('다른 서비스 지역이 아직 없어요')),
-              builder: (areas) => Column(
+              builder: (areas) => ListView(
+                padding: EdgeInsets.zero,
                 children: areas
                     .map(
                       (area) => GestureDetector(
