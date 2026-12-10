@@ -10,6 +10,7 @@ import 'package:magambell/src/core/router/app_router.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
 import 'package:magambell/src/core/theme/mg_text_style.dart';
 import 'package:magambell/src/core/theme/mg_theme.dart';
+import 'package:magambell/src/features/auth/domain/entities/user_role.dart';
 import 'package:magambell/src/features/goods/data/dtos/goods_detail.dto.dart';
 import 'package:magambell/src/core/network/api_exception.dart';
 import 'package:magambell/src/features/notification/data/repositories/notification_repository.dart';
@@ -17,6 +18,7 @@ import 'package:magambell/src/features/order/presentation/order_caution_screen.d
 import 'package:magambell/src/features/order/presentation/order_pay_screen.controller.dart';
 import 'package:magambell/src/features/review/data/repositories/review_repository.dart';
 import 'package:magambell/src/features/store/data/repositories/store_repository.dart';
+import 'package:magambell/src/features/store/presentation/widget/store_favorite_icon.dart';
 import 'package:magambell/src/features/store/presentation/widget/store_info_view.dart';
 import 'package:magambell/src/features/store/presentation/widget/store_review_list_view.dart';
 import 'package:magambell/src/features/user/presentation/widgets/login_user_alert_dialog.dart';
@@ -59,11 +61,14 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
       builder: (store) {
         if (store == null) return Center(child: Text("에러가 발생했습니다"));
         final reviewCount = ref.watch(reviewTotalCountProvider(goodsId: store.goodsId));
+        final user = ref.watch(userStateProvider).asData?.value;
+        final isCustomer = user?.userRole == UserRole.customer;
         return BaseScaffold(
           appBar: BaseAppBar(
             title: Text(store.storeName),
             centerTitle: false,
             titleSpacing: -MgSizes.xs,
+            action: isCustomer ? StoreFavoriteIcon(widget.id) : null,
             bottom: const PreferredSize(
               preferredSize: Size.fromHeight(0.5), 
               child: Divider(
