@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +12,7 @@ import 'package:magambell/src/core/extensions/datetime_extension.dart';
 import 'package:magambell/src/core/extensions/widget_extension.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
 import 'package:magambell/src/core/theme/mg_text_style.dart';
+import 'package:magambell/src/core/utils/talker_instance.dart';
 import 'package:magambell/src/features/admin/data/dtos/registered_store.dto.dart';
 import 'package:magambell/src/features/admin/data/repositories/admin_repository.dart';
 import 'package:magambell/src/features/auth/presenation/owner/widgets/owner_info_section.dart';
@@ -87,6 +90,7 @@ class _AdminRegisteredStoreDetailScreenState
     for (final item in widget.store.goodsImageList) {
       if (item.imageUrl == null || item.imageUrl!.isEmpty) continue;
       _goodsDetails.add(GoodsDetailItem(
+        uid: 'init_${_goodsDetails.length}',
         localImage: LocalImage(
           id: _goodsDetails.length + 1,
           key: item.key,
@@ -276,11 +280,18 @@ class _AdminRegisteredStoreDetailScreenState
   Future<void> _pickStoreImages() async {
     final remaining = _maxStoreImages - _storeImages.length;
     if (remaining <= 0) return;
-    final files = await ImageRequester().pickMultipleFilesFromGallery(
-      quality: 85,
-      maxWidth: 1920,
-      maxHeight: 1920,
-    );
+    final List<File> files;
+    try {
+      files = await ImageRequester().pickMultipleFilesFromGallery(
+        quality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+    } catch (e, stackTrace) {
+      talker.error('이미지 선택 오류', e, stackTrace);
+      if (mounted) ToastPresentor.error(context, '이미지 선택 중 오류가 발생했습니다');
+      return;
+    }
     if (files.isEmpty) return;
     setState(() {
       for (final file in files.take(remaining)) {
@@ -322,7 +333,7 @@ class _AdminRegisteredStoreDetailScreenState
           final index = entry.key;
           final detail = entry.value;
           return GoodsDetailInfoFormItem(
-            key: ValueKey(index),
+            key: ValueKey(detail.uid),
             index: index,
             onRemove: () => setState(() => _goodsDetails.removeAt(index)),
             onImageChanged: (file) {
@@ -374,8 +385,11 @@ class _AdminRegisteredStoreDetailScreenState
     if (file != null) {
       setState(() {
         _goodsDetails.add(GoodsDetailItem(
+          uid: getId().toString(),
           localImage: LocalImage(
-            id: _goodsDetails.length + 1,
+            id: _goodsDetails
+                    .map((d) => d.localImage.id)
+                    .fold<int>(0, (max, id) => id > max ? id : max) + 1,
             key: file.path.split('/').last,
             file: file,
           ),
@@ -576,14 +590,19 @@ class _AdminRegisteredStoreDetailScreenState
 
     // 새로 추가한 이미지만 S3 업로드 (순서 기반 매칭)
     final goodsLocalImages = _goodsDetails.map((d) => d.localImage).toList();
-    await ref.read(presignedImageRepositoryProvider).uploadLocalImagesInOrder(
-      localImages: _storeImages,
-      presignedUrls: result.storeUrls,
-    );
-    await ref.read(presignedImageRepositoryProvider).uploadLocalImagesInOrder(
-      localImages: goodsLocalImages,
-      presignedUrls: result.goodsUrls,
-    );
+    try {
+      await ref.read(presignedImageRepositoryProvider).uploadLocalImagesInOrder(
+        localImages: _storeImages,
+        presignedUrls: result.storeUrls,
+      );
+      await ref.read(presignedImageRepositoryProvider).uploadLocalImagesInOrder(
+        localImages: goodsLocalImages,
+        presignedUrls: result.goodsUrls,
+      );
+    } catch (_) {
+      if (mounted) ToastPresentor.error(context, '이미지 업로드에 실패했습니다');
+      return;
+    }
 
     if (mounted) {
       context.pop();

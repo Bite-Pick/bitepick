@@ -7,13 +7,12 @@ import 'package:magambell/src/core/extensions/widget_extension.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
 import 'package:magambell/src/core/theme/mg_text_style.dart';
 import 'package:magambell/src/core/theme/mg_theme.dart';
-import 'package:magambell/src/core/utils/inquiry_button.dart';
-import 'package:magambell/src/features/auth/utils/auth_utils.dart';
+import 'package:magambell/src/core/router/app_router.dart';
 import 'package:magambell/src/features/goods/data/repositories/goods_repository.dart';
 import 'package:magambell/src/features/goods/domain/entities/goods.dart';
 import 'package:magambell/src/features/owner/prsentation/owner_goods_view.dart';
 import 'package:magambell/src/features/owner/prsentation/owner_order_list_view.dart';
-import 'package:magambell/src/features/owner/prsentation/widgets/owner_more_button.dart';
+import 'package:magambell/src/features/owner/prsentation/owner_mypage_screen.dart';
 import 'package:magambell/src/features/store/data/repositories/store_repository.dart';
 import 'package:magambell/src/widgets/base_appbar.dart';
 import 'package:magambell/src/widgets/base_scaffold.dart';
@@ -47,6 +46,7 @@ class _OwnerHomeScreenState extends ConsumerState<OwnerHomeScreen>
   late final TabController _tabController;
   bool _isTogglingStatus = false;
   bool? _optimisticSaleStatus;
+  bool _initialTabset = false;
 
   @override
   void initState() {
@@ -72,6 +72,11 @@ class _OwnerHomeScreenState extends ConsumerState<OwnerHomeScreen>
         asyncValue: storeAsync,
         onRetry: () => ref.invalidate(ownerStoreProvider),
         builder: (store) {
+          if (!_initialTabset && store != null) {
+            _initialTabset = true;
+            final isOpen = store?.goodsList[0].saleStatus == "ON";
+            _tabController.index = isOpen ? 1 : 0;
+          }
           return BaseScaffold(
             canSwipeBack: false,
             hasBottomMargin: false,
@@ -90,30 +95,74 @@ class _OwnerHomeScreenState extends ConsumerState<OwnerHomeScreen>
                   ),
                 ],
               ).margin(right: MgSizes.xxl),
-              bottom: TabBar(
-                dividerColor: Colors.transparent,
-                controller: _tabController,
-                labelColor: MgColorScheme.gray1,
-                unselectedLabelColor: MgColorScheme.gray5,
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicator: UnderlineTabIndicator(
-                  borderSide: BorderSide(color: MgColorScheme.gray1, width: 2),
-                ),
-                labelStyle: context.textTheme.titleLarge,
-                unselectedLabelStyle: context.textTheme.bodyLarge,
-                tabs: [
-                  Tab(text: '주문'),
-                  Tab(text: '판매'),
-                ],
-              ),
             ),
-            body: Stack(
+            body: Column(
               children: [
-                TabBarView(
-                  controller: _tabController,
-                  children: [OwnerOrderListView(), OwnerGoodsView()],
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: MgSizes.md),
+                  decoration: const BoxDecoration(
+                    color: NewColorScheme.gray14,
+                    border: Border(
+                      bottom: BorderSide(
+                        color: NewColorScheme.gray11,
+                        width: 0.5,
+                      ),
+                    ),
+                  ),
+                  child: TabBar(
+                    controller: _tabController,
+                    labelPadding: EdgeInsets.zero,
+                    labelColor: NewColorScheme.gray1,
+                    unselectedLabelColor: NewColorScheme.gray5,
+                    dividerColor: Colors.transparent,
+                    splashFactory: NoSplash.splashFactory,
+                    overlayColor: const WidgetStatePropertyAll(
+                      Colors.transparent,
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicator: UnderlineTabIndicator(
+                      borderSide: BorderSide(
+                        color: const Color(0xFF111827),
+                        width: 2,
+                      ),
+                    ),
+                    labelStyle: context.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    unselectedLabelStyle: context.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                    tabs: [
+                      Tab(height: MgSizes.size48, child: _buildTabLabel('가게')),
+                      Tab(height: MgSizes.size48, child: _buildTabLabel('주문')),
+                    ],
+                  ),
                 ),
-                HomeUpdateBanner(),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      TabBarView(
+                        controller: _tabController,
+                        children: [
+                          OwnerGoodsView(
+                            saleStatusOverride: _optimisticSaleStatus,
+                            onStoreOpenTap: _isTogglingStatus
+                                ? null
+                                : () {
+                                    if (store == null) return;
+                                    _showQuantityConfirmDialog(
+                                      store.goodsList[0].goodsId ?? "",
+                                      store.goodsList[0],
+                                      store.goodsImageList,
+                                    );
+                                  },
+                          ),
+                          OwnerOrderListView(),
+                        ],
+                      ),
+                      HomeUpdateBanner(),
+                    ],
+                  ),
+                ),
               ],
             ),
           );
@@ -122,10 +171,39 @@ class _OwnerHomeScreenState extends ConsumerState<OwnerHomeScreen>
     );
   }
 
+  Widget _buildTabLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: MgSizes.xss, bottom: MgSizes.sm),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: MgSizes.sm,
+          vertical: MgSizes.xss,
+        ),
+        decoration: BoxDecoration(
+          color: NewColorScheme.gray14,
+          borderRadius: BorderRadius.circular(MgRadius.sm),
+        ),
+        child: Text(text),
+      ),
+    );
+  }
+
   Widget _buildStoreNameLabel(String? storeName) {
     return Align(
       alignment: Alignment.topLeft,
-      child: OwnerMoreButton(
+      child: GestureDetector(
+        onTap: () async {
+          final result = await OwnerMypageRoute().push<String>(context);
+          if (!mounted) return;
+          if (result == 'review') {
+            _tabController.animateTo(0);
+          } else {
+            final isOpen =
+                ref.read(ownerStoreProvider).value?.goodsList[0].saleStatus ==
+                "ON";
+            _tabController.animateTo(isOpen ? 1 : 0);
+          }
+        },
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -138,7 +216,7 @@ class _OwnerHomeScreenState extends ConsumerState<OwnerHomeScreen>
               ).max(1).ellipsis(),
             ),
             Gaps.w2,
-            BaseSvgIcon.chevronDown(
+            BaseSvgIcon.chevronDownBlack(
               size: MgSizes.size16,
               color: NewColorScheme.gray1,
             ),
@@ -180,7 +258,7 @@ class _OwnerHomeScreenState extends ConsumerState<OwnerHomeScreen>
       child: Row(
         children: [
           Text(
-            "영업중",
+            saleStatus ? "영업중" : "영업전",
             style: context.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w600,
               color: NewColorScheme.gray4,
@@ -195,14 +273,17 @@ class _OwnerHomeScreenState extends ConsumerState<OwnerHomeScreen>
             padding: const EdgeInsets.all(MgSizes.size4),
             decoration: BoxDecoration(
               color: saleStatus
-                  ? MgColorScheme.systemInfo // 활성화(ON) 시 트랙 색상
-                  : MgColorScheme.gray5, // 비활성화(OFF) 시 트랙 색상
+                  ? MgColorScheme
+                        .systemInfo // 활성화(ON) 시 트랙 색상
+                  : NewColorScheme.gray11, // 비활성화(OFF) 시 트랙 색상
               borderRadius: BorderRadius.circular(MgRadius.full),
             ),
             child: AnimatedAlign(
               duration: _switchAnimationDuration,
               curve: Curves.easeInOut,
-              alignment: saleStatus ? Alignment.centerRight : Alignment.centerLeft,
+              alignment: saleStatus
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
               child: Container(
                 width: MgSizes.size20,
                 height: MgSizes.size20,

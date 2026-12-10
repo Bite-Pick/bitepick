@@ -88,6 +88,12 @@ Future<void> runMagamBellApp() async {
         },
       );
 
+      try {
+        await NOverlayImage.fromByteArray(Uint8List(1), cacheKey: 'cache_dir_init');
+      } catch (e, s) {
+        await GlobalErrorHandler().onError(e, s);
+      }
+
       // Shorebird 자동 업데이트 확인
       ShorebirdManager.checkAndDownloadUpdate();
 

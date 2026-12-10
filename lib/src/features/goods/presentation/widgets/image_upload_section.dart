@@ -6,10 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/constants/index.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
 import 'package:magambell/src/core/theme/mg_text_style.dart';
+import 'package:magambell/src/core/utils/talker_instance.dart';
 import 'package:magambell/src/features/image/domain/entities/local_image.dart';
 import 'package:magambell/src/features/image/utils/image_requester.dart';
 import 'package:magambell/src/widgets/base_svg_icon.dart';
 import 'package:magambell/src/widgets/mg_button.dart';
+import 'package:magambell/src/widgets/toast_presentor.dart';
 
 class ImageUploadSection extends ConsumerStatefulWidget {
   final List<LocalImage> images;
@@ -177,9 +179,7 @@ class _ImageUploadSectionState extends ConsumerState<ImageUploadSection> {
 
       if (remainingSlots <= 0) {
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('최대 5장까지만 업로드할 수 있습니다')));
+          ToastPresentor.error(context, '최대 5장까지만 업로드할 수 있습니다');
         }
         return;
       }
@@ -198,18 +198,12 @@ class _ImageUploadSectionState extends ConsumerState<ImageUploadSection> {
       widget.onAddImages(filesToAdd);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('이미지 ${filesToAdd.length}장 추가됨')),
-        );
+        ToastPresentor.success(context, '이미지 ${filesToAdd.length}장 추가됨');
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      talker.error('이미지 선택 오류', e, stackTrace);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('이미지 선택 중 오류가 발생했습니다: $e'),
-            backgroundColor: MgColorScheme.systemError,
-          ),
-        );
+        ToastPresentor.error(context, '이미지 선택 중 오류가 발생했습니다');
       }
     }
   }
