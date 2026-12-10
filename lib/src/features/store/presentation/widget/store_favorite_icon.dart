@@ -16,15 +16,16 @@ class StoreFavoriteIcon extends ConsumerWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () async {
-        final favoriteState = await ref.read(
-          favoriteProvider(storeId: storeId).future,
-        );
-        favoriteState == true
-            ? await ref.read(favoriteRepositoryProvider).removeFavorite(storeId)
-            : await ref.read(favoriteRepositoryProvider).addFavorite(storeId);
-        if (!context.mounted) return;
-        ref.invalidate(favoriteProvider(storeId: storeId));
-        ref.invalidate(myFavoriteProvider);
+        // 요청 중에 화면을 벗어나도 목록을 갱신할 수 있도록 미리 잡아둔다
+        final container = ProviderScope.containerOf(context, listen: false);
+        final provider = favoriteProvider(storeId: storeId);
+        final isFavorite = await container.read(provider.future);
+        final repository = container.read(favoriteRepositoryProvider);
+        isFavorite == true
+            ? await repository.removeFavorite(storeId)
+            : await repository.addFavorite(storeId);
+        container.invalidate(provider);
+        container.invalidate(myFavoriteProvider);
       },
       child: MgAsyncAnimatedSwitcher(
         asyncValue: favoriteAsync,
