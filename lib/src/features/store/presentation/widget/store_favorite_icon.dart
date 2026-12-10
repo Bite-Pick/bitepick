@@ -30,6 +30,14 @@ class _StoreFavoriteIconState extends ConsumerState<StoreFavoriteIcon> {
     final provider = favoriteProvider(storeId: widget.storeId);
 
     try {
+      final current = container.read(provider);
+      // 상태를 조회하지 못했다면 토글하지 않고 다시 조회한다
+      if (current.hasError || (current.hasValue && current.value == null)) {
+        container.invalidate(provider);
+        if (await container.read(provider.future) == null) _showError();
+        return;
+      }
+
       final isFavorite = await container.read(provider.future);
       final repository = container.read(favoriteRepositoryProvider);
       final success = isFavorite == true
