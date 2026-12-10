@@ -7,26 +7,45 @@ import 'package:magambell/src/features/favorite/data/repositories/favorite_repos
 import 'package:magambell/src/widgets/base_svg_icon.dart';
 import 'package:magambell/src/widgets/mg_async_animated_switcher.dart';
 
-class StoreFavoriteIcon extends ConsumerWidget {
+class StoreFavoriteIcon extends ConsumerStatefulWidget {
   const StoreFavoriteIcon(this.storeId, {super.key});
   final String storeId;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final favoriteAsync = ref.watch(favoriteProvider(storeId: storeId));
+  ConsumerState<StoreFavoriteIcon> createState() => _StoreFavoriteIconState();
+}
+
+class _StoreFavoriteIconState extends ConsumerState<StoreFavoriteIcon> {
+  bool _isProcessing = false;
+
+  Future<void> _onTap() async {
+    // 처리 중에 들어온 연속 탭은 무시한다
+    if (_isProcessing) return;
+    _isProcessing = true;
+
+    // 요청 중에 화면을 벗어나도 목록을 갱신할 수 있도록 미리 잡아둔다
+    final container = ProviderScope.containerOf(context, listen: false);
+    final provider = favoriteProvider(storeId: widget.storeId);
+
+    try {
+      final isFavorite = await container.read(provider.future);
+      final repository = container.read(favoriteRepositoryProvider);
+      isFavorite == true
+          ? await repository.removeFavorite(widget.storeId)
+          : await repository.addFavorite(widget.storeId);
+      container.invalidate(provider);
+      container.invalidate(myFavoriteProvider);
+    } finally {
+      _isProcessing = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final favoriteAsync = ref.watch(favoriteProvider(storeId: widget.storeId));
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () async {
-        // 요청 중에 화면을 벗어나도 목록을 갱신할 수 있도록 미리 잡아둔다
-        final container = ProviderScope.containerOf(context, listen: false);
-        final provider = favoriteProvider(storeId: storeId);
-        final isFavorite = await container.read(provider.future);
-        final repository = container.read(favoriteRepositoryProvider);
-        isFavorite == true
-            ? await repository.removeFavorite(storeId)
-            : await repository.addFavorite(storeId);
-        container.invalidate(provider);
-        container.invalidate(myFavoriteProvider);
-      },
+      onTap: _onTap,
       child: MgAsyncAnimatedSwitcher(
         asyncValue: favoriteAsync,
         // 앱바에 들어가므로 로딩/에러 시에도 아이콘 크기를 유지한다
