@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/constants/mg_sizes.dart';
 import 'package:magambell/src/core/extensions/widget_extension.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
+import 'package:magambell/src/core/utils/talker_instance.dart';
 import 'package:magambell/src/features/favorite/data/repositories/favorite_repository.dart';
 import 'package:magambell/src/widgets/base_svg_icon.dart';
 import 'package:magambell/src/widgets/mg_async_animated_switcher.dart';
+import 'package:magambell/src/widgets/toast_presentor.dart';
 
 class StoreFavoriteIcon extends ConsumerStatefulWidget {
   const StoreFavoriteIcon(this.storeId, {super.key});
@@ -30,14 +32,24 @@ class _StoreFavoriteIconState extends ConsumerState<StoreFavoriteIcon> {
     try {
       final isFavorite = await container.read(provider.future);
       final repository = container.read(favoriteRepositoryProvider);
-      isFavorite == true
+      final success = isFavorite == true
           ? await repository.removeFavorite(widget.storeId)
           : await repository.addFavorite(widget.storeId);
+      if (!success) _showError();
+
       container.invalidate(provider);
       container.invalidate(myFavoriteProvider);
+    } catch (e) {
+      talker.error(e);
+      _showError();
     } finally {
       _isProcessing = false;
     }
+  }
+
+  void _showError() {
+    if (!mounted) return;
+    ToastPresentor.error(context, '처리에 실패했어요. 다시 시도해주세요.');
   }
 
   @override
