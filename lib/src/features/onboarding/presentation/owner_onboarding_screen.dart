@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:math' as math;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:magambell/src/widgets/base_scaffold.dart';
 import 'package:magambell/src/core/router/app_router.dart';
 import 'package:magambell/src/features/owner/prsentation/owner_home_screen.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
@@ -71,8 +73,9 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
       ),
-      child: Scaffold(
+      child: BaseScaffold(
         backgroundColor: NewColorScheme.gray14,
+        hasBottomMargin: false,
         body: Column(
           children: [
             Expanded(
@@ -102,7 +105,11 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
                 content: Text(_currentPage < _pages.length - 1 ? '다음' : '시작하기'),
               ).primary(),
             ),
-            SizedBox(height: 34.h),
+            SizedBox(
+              height: Theme.of(context).platform == TargetPlatform.iOS
+                  ? math.max(34.h, BaseScaffold.getBottomMargin(context))
+                  : BaseScaffold.getBottomMargin(context) + 34.h,
+            ),
           ],
         ),
       ),
@@ -159,7 +166,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
         _BadgeChip(label: page.badge),
         SizedBox(height: 12.h),
         SizedBox(
-          width: page.titleWidth!.w,
+          width: page.titleWidth!,
           child: Text(page.title)
               .bold()
               .fontSize(24)
@@ -184,7 +191,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
           Image.asset(
             page.imagePath!,
             width: 375.w,
-            height: 360.h,
+            height: 360.w,
             fit: BoxFit.contain,
           ),
       ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:magambell/src/widgets/base_scaffold.dart';
 import 'package:magambell/src/core/router/app_router.dart';
 import 'package:magambell/src/core/theme/mg_color.dart';
 import 'package:magambell/src/core/theme/mg_text_style.dart';
@@ -63,7 +64,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
       ),
-      child: Scaffold(
+      child: BaseScaffold(
         backgroundColor: Colors.white,
         body: Column(
           children: [
@@ -138,22 +139,27 @@ class _OnboardingPage extends StatelessWidget {
         ),
         Positioned(
           top: 0,
-          left: 53.w,
-          width: 270.w,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(data.title)
-                  .bold()
-                  .fontSize(24)
-                  .height(1.5)
-                  .letterSpacing(24 * -0.025)
-                  .textMain()
-                  .center(),
-              SizedBox(height: 12.h),
-              _buildSubtitle(),
-            ],
+          left: 0,
+          right: 0,
+          child: Center(
+            child: SizedBox(
+              width: 280,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(data.title)
+                      .bold()
+                      .fontSize(24)
+                      .height(1.5)
+                      .letterSpacing(24 * -0.025)
+                      .textMain()
+                      .center(),
+                  SizedBox(height: 12.h),
+                  _buildSubtitle(),
+                ],
+              ),
+            ),
           ),
         ),
       ],
