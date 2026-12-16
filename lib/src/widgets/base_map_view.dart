@@ -44,10 +44,11 @@ class _BaseMapViewState extends State<BaseMapView> {
   Future<void> _onMapReady(NaverMapController controller) async {
     const markerSize = Size(_markerWidth, _markerHeight);
 
-    await vg.loadPicture(
+    final pictureInfo = await vg.loadPicture(
       const SvgAssetLoader('assets/icons/svg/pin_store_selected.svg'), 
       context,
     );
+    pictureInfo.picture.dispose();
     if (!mounted) return;
     final icon = await NOverlayImage.fromWidget(
       context: context,

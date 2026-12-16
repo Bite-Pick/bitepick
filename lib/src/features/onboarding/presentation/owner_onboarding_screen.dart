@@ -166,7 +166,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
         _BadgeChip(label: page.badge),
         SizedBox(height: 12.h),
         SizedBox(
-          width: page.titleWidth!,
+          width: page.titleWidth! + 20,
           child: Text(page.title)
               .bold()
               .fontSize(24)
@@ -188,11 +188,13 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
         ),
         SizedBox(height: 12.h),
         if (page.imagePath != null)
-          Image.asset(
-            page.imagePath!,
-            width: 375.w,
-            height: 360.w,
-            fit: BoxFit.contain,
+          Flexible(
+            child: Image.asset(
+              page.imagePath!,
+              width: 375.w,
+              height: 360.w,
+              fit: BoxFit.contain,
+            ),
           ),
       ],
     );
