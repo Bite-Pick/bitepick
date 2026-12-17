@@ -64,6 +64,8 @@ class _AdminRegisteredStoreDetailScreenState
     with FormSectionBuilderMixin {
   late FormGroup form;
 
+  bool _isSaving = false;
+
   static const int _maxStoreImages = 5;
 
   late double _latitude;
@@ -107,7 +109,7 @@ class _AdminRegisteredStoreDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    return ReactiveForm(
+    final screen = ReactiveForm(
       formGroup: form,
       child: BaseScaffold(
         appBar: const BaseAppBar(title: Text("입점 매장 정보 수정")),
@@ -139,6 +141,25 @@ class _AdminRegisteredStoreDetailScreenState
             ),
           ],
         ),
+      ),
+    );
+
+    // 저장 중에는 사진을 바꾸거나 다시 저장하거나 화면을 벗어나지 못하게 막는다
+    return PopScope(
+      canPop: !_isSaving,
+      child: Stack(
+        children: [
+          ExcludeFocus(excluding: _isSaving, child: screen),
+          if (_isSaving)
+            const Positioned.fill(
+              child: AbsorbPointer(
+                child: ColoredBox(
+                  color: Colors.black38,
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -546,13 +567,27 @@ class _AdminRegisteredStoreDetailScreenState
     );
   }
 
-  // 매장 ID는 2^53을 넘어 웹에서 int로 바꾸면 값이 달라지므로 문자열로 둔다
   Future<void> _manageStore(String storeId) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await _saveStore(storeId);
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  // 매장 ID는 2^53을 넘어 웹에서 int로 바꾸면 값이 달라지므로 문자열로 둔다
+  Future<void> _saveStore(String storeId) async {
+    // 서버에 알린 목록과 올리는 파일이 어긋나지 않도록 저장 시점의 사진을 고정한다
+    final storeImages = List.of(_storeImages);
+    final goodsLocalImages = _goodsDetails.map((d) => d.localImage).toList();
+
     // 대표 이미지: 기존 URL 이미지 + 새 로컬 이미지
     // 새 이미지 id는 기존 이미지 수 + 1부터 시작하여 충돌 방지
-    final existingStoreCount = _storeImages.where((img) => img.uploadedUrl != null).length;
+    final existingStoreCount = storeImages.where((img) => img.uploadedUrl != null).length;
     int newStoreImageIndex = existingStoreCount + 1;  // 기존 1개면 새 이미지는 2부터
-    final storeImageUploads = _storeImages.map((img) {
+    final storeImageUploads = storeImages.map((img) {
       if (img.uploadedUrl != null) {
         return {'id': 0, 'key': '', 'imageUrl': img.uploadedUrl!};
       } else {
@@ -615,10 +650,9 @@ class _AdminRegisteredStoreDetailScreenState
     }
 
     // 새로 추가한 이미지만 S3 업로드 (순서 기반 매칭)
-    final goodsLocalImages = _goodsDetails.map((d) => d.localImage).toList();
     try {
       await ref.read(presignedImageRepositoryProvider).uploadLocalImagesInOrder(
-        localImages: _storeImages,
+        localImages: storeImages,
         presignedUrls: result.storeUrls,
       );
       await ref.read(presignedImageRepositoryProvider).uploadLocalImagesInOrder(
