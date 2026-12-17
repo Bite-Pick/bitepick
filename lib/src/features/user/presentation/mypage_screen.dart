@@ -101,8 +101,8 @@ class _MypageScreenState extends ConsumerState<MypageScreen> {
     
 
   Widget _buildKgSection(int savedKg) {
-    final maxWidth = MediaQuery.sizeOf(context).width - MgSizes.md * 2;
-    int maxKg = 30;
+    final maxWidth = MediaQuery.sizeOf(context).width - MgSizes.md * 4;
+    int maxKg = 100;
     return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -144,6 +144,14 @@ class _MypageScreenState extends ConsumerState<MypageScreen> {
               children: [
                 Container(
                   height: MgSizes.size6,
+                  width: maxWidth,
+                  decoration: BoxDecoration(
+                    color: MgColorScheme.gray7,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                Container(
+                  height: MgSizes.size6,
                   width: maxWidth * (savedKg / maxKg),
                   decoration: BoxDecoration(
                     color: MgColorScheme.systemSuccess,
@@ -151,14 +159,6 @@ class _MypageScreenState extends ConsumerState<MypageScreen> {
                       topLeft: Radius.circular(MgRadius.md),
                       bottomLeft: Radius.circular(MgRadius.md),
                     ),
-                  ),
-                ),
-                Container(
-                  height: MgSizes.size6,
-                  width: maxWidth,
-                  decoration: BoxDecoration(
-                    color: MgColorScheme.gray7,
-                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ],
