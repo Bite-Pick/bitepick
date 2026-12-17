@@ -6,7 +6,7 @@ part of 'api_client.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$apiClientHash() => r'e5e369b7f4d25a33d002cf38665c5e6519a8d22e';
+String _$apiClientHash() => r'36102b2f7cb3cc6040fecc29b9cc7710347dcd31';
 
 /// API 클라이언트 Provider
 ///

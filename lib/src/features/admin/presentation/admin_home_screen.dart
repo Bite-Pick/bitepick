@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -112,7 +113,8 @@ class AdminHomeScreen extends ConsumerWidget {
           ),
         ],
           ).margin(horizontal: MgSizes.lg),
-          HomeUpdateBanner(),
+          // Shorebird 업데이트 안내는 앱에서만 필요하다
+          if (!kIsWeb) HomeUpdateBanner(),
         ],
       ),
     );

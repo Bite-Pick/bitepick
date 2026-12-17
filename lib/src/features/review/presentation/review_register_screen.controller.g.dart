@@ -7,7 +7,7 @@ part of 'review_register_screen.controller.dart';
 // **************************************************************************
 
 String _$reviewRegisterScreenControllerHash() =>
-    r'7ece7f221e0c217dd548ddb4f4927de1cb5d2814';
+    r'19f9bd6119d2d3049b32d2f12af00e40b24fe627';
 
 /// Copied from Dart SDK
 class _SystemHash {

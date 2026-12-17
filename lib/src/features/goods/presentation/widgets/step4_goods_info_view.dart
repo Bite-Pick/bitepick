@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:image_picker/image_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,8 +23,8 @@ class Step4GoodsInfoView extends ConsumerWidget {
   });
 
   final List<GoodsDetailItem> goodsDetails;
-  final Function(File file, String name) onAddGoodsDetail;
-  final Function(int index, File? file, String? name) onUpdateGoodsDetail;
+  final Function(XFile file, String name) onAddGoodsDetail;
+  final Function(int index, XFile? file, String? name) onUpdateGoodsDetail;
   final Function(int index) onRemoveGoodsDetail;
 
   Future<void> _addItem(BuildContext context) async {

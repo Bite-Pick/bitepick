@@ -1,5 +1,8 @@
-import 'dart:io';
-
+import 'package:magambell/src/widgets/web_html_image.dart';
+import 'package:magambell/src/features/admin/web/address_search.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:magambell/src/features/image/utils/x_file_image.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
@@ -241,10 +244,12 @@ class _AdminRegisteredStoreDetailScreenState
   Widget _buildStoreImageItem(int index) {
     final image = _storeImages[index];
     final imageProvider = image.file != null
-        ? DecorationImage(image: FileImage(image.file!), fit: BoxFit.cover)
+        ? DecorationImage(image: xFileImage(image.file!), fit: BoxFit.cover)
         : image.uploadedUrl != null
             ? DecorationImage(image: NetworkImage(image.uploadedUrl!), fit: BoxFit.cover)
             : null;
+    // 웹의 서버 사진은 배경 이미지 대신 <img> 위젯으로 올린다
+    final webUrl = kIsWeb && image.file == null ? image.uploadedUrl : null;
 
     return Stack(
       children: [
@@ -255,8 +260,11 @@ class _AdminRegisteredStoreDetailScreenState
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(MgRadius.sm),
             border: Border.all(color: MgColorScheme.gray7),
-            image: imageProvider,
+            image: webUrl == null ? imageProvider : null,
           ),
+          child: webUrl == null
+              ? null
+              : WebHtmlImage(webUrl, borderRadius: MgRadius.sm),
         ),
         Positioned(
           top: 4,
@@ -280,7 +288,7 @@ class _AdminRegisteredStoreDetailScreenState
   Future<void> _pickStoreImages() async {
     final remaining = _maxStoreImages - _storeImages.length;
     if (remaining <= 0) return;
-    final List<File> files;
+    final List<XFile> files;
     try {
       files = await ImageRequester().pickMultipleFilesFromGallery(
         quality: 85,
@@ -297,7 +305,7 @@ class _AdminRegisteredStoreDetailScreenState
       for (final file in files.take(remaining)) {
         _storeImages.add(LocalImage(
           id: _storeImages.length + 1,
-          key: file.path.split('/').last,
+          key: getFileName(file),
           file: file,
         ));
       }
@@ -390,7 +398,7 @@ class _AdminRegisteredStoreDetailScreenState
             id: _goodsDetails
                     .map((d) => d.localImage.id)
                     .fold<int>(0, (max, id) => id > max ? id : max) + 1,
-            key: file.path.split('/').last,
+            key: getFileName(file),
             file: file,
           ),
           name: '',
@@ -402,28 +410,41 @@ class _AdminRegisteredStoreDetailScreenState
   // ─── 주소 검색 ────────────────────────────────────────────────────────────
 
   Future<void> _findAddress() async {
+    // kpostal은 웹을 지원하지 않아 브라우저의 우편번호 팝업을 사용한다
+    if (kIsWeb) {
+      final address = await searchAddressOnWeb();
+      if (address == null) return;
+      final latLng = await geocodeOnWeb(address, Environment.kakaoJavascriptKey);
+      if (mounted) _applyAddress(address, latLng);
+      return;
+    }
+
     await Navigator.push<Kpostal>(
       context,
       MaterialPageRoute(
         builder: (_) => KpostalView(
           callback: (Kpostal result) async {
             final latLng = await _geocodeWithKakao(result.address);
-            if (latLng != null) {
-              _latitude = latLng.$1;
-              _longitude = latLng.$2;
-            } else if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('위치 정보를 가져올 수 없습니다. 주소는 저장되었습니다.'),
-                  duration: Duration(seconds: 3),
-                ),
-              );
-            }
-            form.control('address').value = result.address;
+            _applyAddress(result.address, latLng);
           },
         ),
       ),
     );
+  }
+
+  void _applyAddress(String address, (double, double)? latLng) {
+    if (latLng != null) {
+      _latitude = latLng.$1;
+      _longitude = latLng.$2;
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('위치 정보를 가져올 수 없습니다. 주소는 저장되었습니다.'),
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
+    form.control('address').value = address;
   }
 
   Future<(double, double)?> _geocodeWithKakao(String query) async {
@@ -516,12 +537,13 @@ class _AdminRegisteredStoreDetailScreenState
         title: '수정을 완료하시겠습니까?',
         content: const Text(''),
         confirmText: '수정 완료',
-        onConfirm: () async => _manageStore(int.parse(widget.store.storeId)),
+        onConfirm: () async => _manageStore(widget.store.storeId),
       ),
     );
   }
 
-  Future<void> _manageStore(int storeId) async {
+  // 매장 ID는 2^53을 넘어 웹에서 int로 바꾸면 값이 달라지므로 문자열로 둔다
+  Future<void> _manageStore(String storeId) async {
     // 대표 이미지: 기존 URL 이미지 + 새 로컬 이미지
     // 새 이미지 id는 기존 이미지 수 + 1부터 시작하여 충돌 방지
     final existingStoreCount = _storeImages.where((img) => img.uploadedUrl != null).length;
@@ -608,6 +630,8 @@ class _AdminRegisteredStoreDetailScreenState
       context.pop();
       ToastPresentor.success(context, '수정이 완료되었습니다');
       ref.invalidate(pendingStoreListProvider);
+      // 입점 매장 목록에도 바뀐 사진·정보가 바로 보이도록 다시 불러온다
+      ref.invalidate(registeredStoreListProvider);
     }
   }
 

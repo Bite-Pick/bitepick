@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:image_picker/image_picker.dart';
 
 class ImageRequester {
@@ -8,7 +6,7 @@ class ImageRequester {
   static final ImageRequester _singleton = ImageRequester._internal();
 
   /// 갤러리에서 단일 이미지 선택
-  Future<File?> pickFileFromGallery({
+  Future<XFile?> pickFileFromGallery({
     int quality = 85,
     double maxWidth = 1920,
     double maxHeight = 1920,
@@ -24,7 +22,7 @@ class ImageRequester {
   }
 
   /// 갤러리에서 여러 이미지 선택
-  Future<List<File>> pickMultipleFilesFromGallery({
+  Future<List<XFile>> pickMultipleFilesFromGallery({
     int quality = 85,
     double maxWidth = 1920,
     double maxHeight = 1920,
@@ -40,11 +38,11 @@ class ImageRequester {
       requestFullMetadata: false,
     );
 
-    return pickedFiles.map((xFile) => File(xFile.path)).toList();
+    return pickedFiles;
   }
 
   /// 이미지 선택 및 리사이즈
-  Future<File?> _getPickedFileResized(
+  Future<XFile?> _getPickedFileResized(
     ImageSource source, {
     required int quality,
     required double maxWidth,
@@ -62,7 +60,7 @@ class ImageRequester {
 
       if (pickedFile == null) return null;
 
-      return File(pickedFile.path);
+      return pickedFile;
     } catch (e) {
       // NSItemProviderError 등의 에러가 발생해도 null 반환
       return null;

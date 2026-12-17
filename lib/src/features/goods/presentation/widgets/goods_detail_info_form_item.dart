@@ -1,5 +1,7 @@
-import 'dart:io';
-
+import 'package:magambell/src/widgets/web_html_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:magambell/src/features/image/utils/x_file_image.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:magambell/src/constants/index.dart';
 import 'package:magambell/src/core/extensions/widget_extension.dart';
@@ -23,9 +25,9 @@ class GoodsDetailInfoFormItem extends StatefulWidget {
 
   final int index;
   final VoidCallback onRemove;
-  final Function(File?) onImageChanged;
+  final Function(XFile?) onImageChanged;
   final Function(String) onNameChanged;
-  final File? initialImage;
+  final XFile? initialImage;
   final String? initialImageUrl; // 이미 업로드된 이미지 URL
   final String? initialName;
 
@@ -35,7 +37,7 @@ class GoodsDetailInfoFormItem extends StatefulWidget {
 }
 
 class _GoodsDetailInfoFormItemState extends State<GoodsDetailInfoFormItem> {
-  File? _selectedImage;
+  XFile? _selectedImage;
   late TextEditingController _nameController;
 
   @override
@@ -79,7 +81,7 @@ class _GoodsDetailInfoFormItemState extends State<GoodsDetailInfoFormItem> {
     // 새로 선택한 이미지가 있으면 우선 표시
     if (_selectedImage != null) {
       return DecorationImage(
-        image: FileImage(_selectedImage!),
+        image: xFileImage(_selectedImage!),
         fit: BoxFit.cover,
       );
     }
@@ -98,6 +100,11 @@ class _GoodsDetailInfoFormItemState extends State<GoodsDetailInfoFormItem> {
 
   @override
   Widget build(BuildContext context) {
+    // 웹의 서버 사진은 배경 이미지 대신 <img> 위젯으로 올린다
+    final webUrl = kIsWeb && _selectedImage == null
+        ? widget.initialImageUrl
+        : null;
+
     return Container(
       margin: EdgeInsets.only(bottom: MgSizes.md),
       padding: EdgeInsets.all(MgSizes.md),
@@ -120,9 +127,17 @@ class _GoodsDetailInfoFormItemState extends State<GoodsDetailInfoFormItem> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(MgRadius.sm),
                     border: Border.all(color: MgColorScheme.gray7),
-                    image: _buildImageProvider(),
+                    image: webUrl == null ? _buildImageProvider() : null,
                   ),
-                  child: _selectedImage == null && widget.initialImageUrl == null
+                  child: webUrl != null
+                      // <img>가 탭을 가로채지 않게 해 사진 교체가 되도록 한다
+                      ? IgnorePointer(
+                          child: WebHtmlImage(
+                            webUrl,
+                            borderRadius: MgRadius.sm,
+                          ),
+                        )
+                      : _selectedImage == null && widget.initialImageUrl == null
                       ? BaseSvgIcon.camera().margin(all: MgSizes.size28)
                       : null,
                 ),

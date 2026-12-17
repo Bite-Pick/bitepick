@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:image_picker/image_picker.dart';
 import 'package:dartx/dartx.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:magambell/src/core/utils/talker_instance.dart';
@@ -132,8 +131,8 @@ class GoodsRegisterScreenController extends _$GoodsRegisterScreenController {
       state.form.patchValue(data);
 
   // 상품 상세 정보 추가
-  void addGoodsDetail(File file, String name) {
-    final fileName = file.path.split('/').last;
+  void addGoodsDetail(XFile file, String name) {
+    final fileName = getFileName(file);
     final newDetail = GoodsDetailItem(
       uid: getId().toString(),
       localImage: LocalImage(
@@ -151,14 +150,14 @@ class GoodsRegisterScreenController extends _$GoodsRegisterScreenController {
   }
 
   // 상품 상세 정보 업데이트
-  void updateGoodsDetail(int index, File? file, String? name) {
+  void updateGoodsDetail(int index, XFile? file, String? name) {
     if (index >= 0 && index < state.goodsDetails.length) {
       final detail = state.goodsDetails[index];
       final updatedDetail = GoodsDetailItem(
         uid: detail.uid,
         localImage: LocalImage(
           id: detail.localImage.id,
-          key: file != null ? file.path.split('/').last : detail.localImage.key,
+          key: file != null ? getFileName(file) : detail.localImage.key,
           file: file ?? detail.localImage.file,
           uploadedUrl: detail.localImage.uploadedUrl,
         ),

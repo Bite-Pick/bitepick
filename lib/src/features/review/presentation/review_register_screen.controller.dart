@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:image_picker/image_picker.dart';
 import 'package:dartx/dartx.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:magambell/src/core/router/app_router.dart';
@@ -40,12 +39,12 @@ class ReviewRegisterScreenController extends _$ReviewRegisterScreenController {
     state = state.copyWith(description: description);
   }
 
-  void addImages(List<File> files) {
+  void addImages(List<XFile> files) {
     final newImages = files.mapIndexed((index, file) {
       final currentLength = state.images.length;
       return LocalImage(
         id: currentLength + index + 1, // 1부터 시작 (서버와 매칭)
-        key: file.path.split('/').last,
+        key: getFileName(file),
         file: file,
       );
     }).toList();

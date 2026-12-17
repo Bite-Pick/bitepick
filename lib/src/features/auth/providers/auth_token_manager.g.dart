@@ -6,7 +6,7 @@ part of 'auth_token_manager.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$authTokenManagerHash() => r'51e988c428fc30ff5b7ff8a5fcb826753c24c2b1';
+String _$authTokenManagerHash() => r'd41eefb39c6efff8aa69f3759bfcc1edaf8e4539';
 
 /// See also [AuthTokenManager].
 @ProviderFor(AuthTokenManager)

@@ -1,5 +1,5 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/core/utils/talker_instance.dart';
@@ -26,12 +26,12 @@ class PreSignedImageRepository {
 
   Future<bool> uploadToS3WithPresignedUrl({
     required String presignedUrl,
-    required File file,
+    required XFile file,
     void Function(int, int)? onProgress,
   }) async {
     try {
       final fileSize = await file.length();
-      final fileName = file.path.split('/').last;
+      final fileName = file.name;
 
       // presigned URL 정리 (개행/공백 제거)
       final url = presignedUrl.replaceAll(RegExp(r'\s+'), '');
@@ -47,7 +47,8 @@ class PreSignedImageRepository {
         options: Options(
           headers: {
             'Content-Type': 'image/jpeg',
-            'Content-Length': fileSize,
+            // 브라우저는 Content-Length를 직접 지정할 수 없다
+            if (!kIsWeb) 'Content-Length': fileSize,
             // ❌ Authorization 헤더 제거 - Presigned URL은 이미 인증됨
           },
         ),

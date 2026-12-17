@@ -7,7 +7,7 @@ part of 'goods_register_screen.controller.dart';
 // **************************************************************************
 
 String _$goodsRegisterScreenControllerHash() =>
-    r'f866c9e5d21088b669d9539552459442c11ce274';
+    r'6da576140e21529b934cf8eae1d1451a4e9494c3';
 
 /// See also [GoodsRegisterScreenController].
 @ProviderFor(GoodsRegisterScreenController)

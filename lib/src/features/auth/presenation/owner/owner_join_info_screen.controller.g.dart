@@ -7,7 +7,7 @@ part of 'owner_join_info_screen.controller.dart';
 // **************************************************************************
 
 String _$ownerJoinInfoScreenControllerHash() =>
-    r'0effaaa3de31de2ce5f25de79890b4c36a0d6e73';
+    r'2dbd88786f45022bf0c0bdadb6d361bf5a2497fe';
 
 /// See also [OwnerJoinInfoScreenController].
 @ProviderFor(OwnerJoinInfoScreenController)

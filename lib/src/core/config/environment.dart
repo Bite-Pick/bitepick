@@ -38,6 +38,9 @@ class Environment {
   static String get ncpApiKeyId => X_NCP_APIGW_API_KEY_ID;
   static String get ncpApiKey => X_NCP_APIGW_API_KEY;
 
+  // Naver 로그인 (관리자 웹)
+  static String get naverLoginClientId => NAVER_CONSUMER_ID;
+
   // Kakao
   static String get kakaoNativeAppKey => switch (instance._buildType) {
     BuildType.dev => KAKAO_NATIVE_DEV_APP_KEY,

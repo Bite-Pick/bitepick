@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/core/network/api_client.dart';
@@ -83,12 +84,14 @@ class AuthRepository {
       'Authentication successful - Access Token: ${accessToken.substring(0, 10)}...',
     );
 
-    // 로그인 성공 후 FCM 토큰을 서버에 등록하고 갱신 리스너 등록
-    final pushNotif = ref.read(pushNotificationProvider);
-    pushNotif.refreshAndRegisterToken().catchError((e) {
-      talker.error('[AUTH] Failed to register FCM token after login', e);
-    });
-    pushNotif.listenToTokenRefresh(() => pushNotif.registerTokenToServer());
+    if (!kIsWeb) {
+      // 로그인 성공 후 FCM 토큰을 서버에 등록하고 갱신 리스너 등록
+      final pushNotif = ref.read(pushNotificationProvider);
+      pushNotif.refreshAndRegisterToken().catchError((e) {
+        talker.error('[AUTH] Failed to register FCM token after login', e);
+      });
+      pushNotif.listenToTokenRefresh(() => pushNotif.registerTokenToServer());
+    }
 
     return AuthTokens(accessToken: accessToken, refreshToken: refresh);
   }

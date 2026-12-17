@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:magambell/src/core/utils/talker_instance.dart';
 import 'package:magambell/src/features/notification/domain/push_notification.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -22,9 +23,11 @@ class AuthTokenManager extends _$AuthTokenManager {
     }
 
     // 앱 시작 시 이미 로그인된 유저의 FCM 토큰 재등록
-    ref.read(pushNotificationProvider).refreshAndRegisterToken().catchError((e) {
-      talker.error('[AUTH] Failed to register FCM token on app start', e);
-    });
+    if (!kIsWeb) {
+      ref.read(pushNotificationProvider).refreshAndRegisterToken().catchError((e) {
+        talker.error('[AUTH] Failed to register FCM token on app start', e);
+      });
+    }
 
     return AuthTokens(accessToken: accessToken, refreshToken: refreshToken);
   }
