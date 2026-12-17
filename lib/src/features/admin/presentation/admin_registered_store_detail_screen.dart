@@ -433,17 +433,20 @@ class _AdminRegisteredStoreDetailScreenState
   }
 
   void _applyAddress(String address, (double, double)? latLng) {
-    if (latLng != null) {
-      _latitude = latLng.$1;
-      _longitude = latLng.$2;
-    } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('위치 정보를 가져올 수 없습니다. 주소는 저장되었습니다.'),
-          duration: Duration(seconds: 3),
-        ),
-      );
+    // 좌표 없이 주소만 바꾸면 새 주소가 예전 좌표와 함께 저장된다
+    if (latLng == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('위치 정보를 가져올 수 없어 주소를 바꾸지 않았습니다. 다시 시도해 주세요.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+      return;
     }
+    _latitude = latLng.$1;
+    _longitude = latLng.$2;
     form.control('address').value = address;
   }
 
