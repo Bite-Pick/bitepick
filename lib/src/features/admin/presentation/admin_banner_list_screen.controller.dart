@@ -1,10 +1,10 @@
+import 'package:magambell/src/features/image/utils/file_name.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:magambell/src/core/utils/talker_instance.dart';
 import 'package:magambell/src/features/admin/data/repositories/admin_repository.dart';
 import 'package:magambell/src/features/banner/domain/entities/banner_image.dart';
 import 'package:magambell/src/features/image/data/repositories/presigned_image_repository.dart';
 import 'package:magambell/src/features/image/domain/entities/image_upload_response.dart';
-import 'package:magambell/src/features/image/domain/entities/local_image.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:freezed_annotation/freezed_annotation.dart';

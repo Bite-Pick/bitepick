@@ -1,3 +1,4 @@
+import 'package:magambell/src/features/image/utils/file_name.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dartx/dartx.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';

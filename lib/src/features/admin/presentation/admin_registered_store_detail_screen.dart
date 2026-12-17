@@ -1,3 +1,4 @@
+import 'package:magambell/src/features/image/utils/file_name.dart';
 import 'package:magambell/src/widgets/web_html_image.dart';
 import 'package:magambell/src/features/admin/web/address_search.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
