@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:magambell/src/constants/index.dart';
@@ -58,27 +59,35 @@ class _ReviewRegisterScreenState extends ConsumerState<ReviewRegisterScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Gaps.h16,
-          // 별점 선택
-          Text("상품은 어떠셨나요?").bold().md(),
-          _buildRatingSection(
-            controller.rating,
-            notifier,
-          ).margin(top: MgSizes.md, bottom: MgSizes.xl),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Gaps.h16,
+                  // 별점 선택
+                  Text("상품은 어떠셨나요?").bold().md(),
+                  _buildRatingSection(
+                    controller.rating,
+                    notifier,
+                  ).margin(top: MgSizes.md, bottom: MgSizes.xl),
 
-          // 리뷰 내용
-          Text("상품은 만족하셨나요?").bold().md(),
-          Gaps.h16,
-          _buildDescriptionField(notifier),
+                  // 리뷰 내용
+                  Text("상품은 만족하셨나요?").bold().md(),
+                  Gaps.h16,
+                  _buildDescriptionField(notifier),
 
-          Gaps.h32,
-          // 이미지 업로드
-          ImageUploadSection(
-            images: controller.images,
-            onAddImages: notifier.addImages,
-            onRemoveImage: notifier.removeImage,
+                  Gaps.h32,
+                  // 이미지 업로드
+                  ImageUploadSection(
+                    images: controller.images,
+                    onAddImages: notifier.addImages,
+                    onRemoveImage: notifier.removeImage,
+                  ),
+                ],
+              ),
+            ),
           ),
-          Spacer(),
           MgButton(
             onPressed: controller.isSubmitting ? null : _handleSubmit,
             disabled:
@@ -87,6 +96,8 @@ class _ReviewRegisterScreenState extends ConsumerState<ReviewRegisterScreen> {
                 controller.rating == 0,
             content: Text("작성완료"),
           ).primary(),
+          if (defaultTargetPlatform == TargetPlatform.android)
+            Gaps.h16,
         ],
       ).margin(horizontal: MgSizes.md),
     );
