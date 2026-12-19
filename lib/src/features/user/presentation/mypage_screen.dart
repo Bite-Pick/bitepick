@@ -101,8 +101,7 @@ class _MypageScreenState extends ConsumerState<MypageScreen> {
     
 
   Widget _buildKgSection(int savedKg) {
-    final maxWidth = MediaQuery.sizeOf(context).width - MgSizes.md * 2;
-    int maxKg = 30;
+    int maxKg = 100;
     return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -140,28 +139,36 @@ class _MypageScreenState extends ConsumerState<MypageScreen> {
                 ],
               ),
             ),
-            Stack(
-              children: [
-                Container(
-                  height: MgSizes.size6,
-                  width: maxWidth * (savedKg / maxKg),
-                  decoration: BoxDecoration(
-                    color: MgColorScheme.systemSuccess,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(MgRadius.md),
-                      bottomLeft: Radius.circular(MgRadius.md),
-                    ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final maxWidth = constraints.maxWidth;
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Stack(
+                    children: [
+                      Container(
+                        height: MgSizes.size6,
+                        width: maxWidth,
+                        decoration: BoxDecoration(
+                          color: MgColorScheme.gray7,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      Container(
+                        height: MgSizes.size6,
+                        width: maxWidth * (savedKg / maxKg),
+                        decoration: BoxDecoration(
+                          color: MgColorScheme.systemSuccess,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(MgRadius.md),
+                            bottomLeft: Radius.circular(MgRadius.md),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                Container(
-                  height: MgSizes.size6,
-                  width: maxWidth,
-                  decoration: BoxDecoration(
-                    color: MgColorScheme.gray7,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ],
+                );
+              },
             ).margin(vertical: MgSizes.xs),
             MgTextRich(
               textAlign: TextAlign.start,
