@@ -142,28 +142,31 @@ class _MypageScreenState extends ConsumerState<MypageScreen> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final maxWidth = constraints.maxWidth;
-                return Stack(
-                  children: [
-                    Container(
-                      height: MgSizes.size6,
-                      width: maxWidth,
-                      decoration: BoxDecoration(
-                        color: MgColorScheme.gray7,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    Container(
-                      height: MgSizes.size6,
-                      width: maxWidth * (savedKg / maxKg),
-                      decoration: BoxDecoration(
-                        color: MgColorScheme.systemSuccess,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(MgRadius.md),
-                          bottomLeft: Radius.circular(MgRadius.md),
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Stack(
+                    children: [
+                      Container(
+                        height: MgSizes.size6,
+                        width: maxWidth,
+                        decoration: BoxDecoration(
+                          color: MgColorScheme.gray7,
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                    ),
-                  ],
+                      Container(
+                        height: MgSizes.size6,
+                        width: maxWidth * (savedKg / maxKg),
+                        decoration: BoxDecoration(
+                          color: MgColorScheme.systemSuccess,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(MgRadius.md),
+                            bottomLeft: Radius.circular(MgRadius.md),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               },
             ).margin(vertical: MgSizes.xs),
