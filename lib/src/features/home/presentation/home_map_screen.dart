@@ -440,6 +440,7 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final bottomSheetStore = _bottomSheetStore;
 
     return BaseScaffold(
+      hasBottomMargin: false,
       body: SafeArea(
         child: Stack(
           children: [

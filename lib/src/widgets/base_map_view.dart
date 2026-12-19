@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:magambell/src/features/home/presentation/widgets/store_pin_marker.dart';
 
 class BaseMapView extends StatefulWidget {
@@ -22,9 +23,10 @@ class _BaseMapViewState extends State<BaseMapView> {
   static const _pinHeight = 43.0;
   static const _pinViewBoxHeight = 51.0;
   static const _pinTipY = 44.25;
-  static const _labelHeight = 12.0;
+  static const _labelHeight = 18.0;
+  static const _pinLabelGap = 2.0;
   static const _markerWidth = 80.0;
-  static const _markerHeight = _pinHeight + _labelHeight; 
+  static const _markerHeight = _pinHeight + _pinLabelGap + _labelHeight; 
 
   late final NCameraPosition _initialPosition;
 
@@ -42,6 +44,12 @@ class _BaseMapViewState extends State<BaseMapView> {
   Future<void> _onMapReady(NaverMapController controller) async {
     const markerSize = Size(_markerWidth, _markerHeight);
 
+    final pictureInfo = await vg.loadPicture(
+      const SvgAssetLoader('assets/icons/svg/pin_store_selected.svg'), 
+      context,
+    );
+    pictureInfo.picture.dispose();
+    if (!mounted) return;
     final icon = await NOverlayImage.fromWidget(
       context: context,
       size: markerSize,
