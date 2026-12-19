@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:async';
 import 'dart:io';
 
@@ -44,7 +45,8 @@ class AppInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     // User-Agent 주입
-    options.headers['User-Agent'] = await _getUserAgent();
+    // 브라우저는 User-Agent를 직접 지정할 수 없다
+    if (!kIsWeb) options.headers['User-Agent'] = await _getUserAgent();
 
     // 인증 토큰 주입
     final token = await _getAuthToken();
@@ -101,7 +103,8 @@ class AppInterceptor extends Interceptor {
       switch (data['code']) {
         case 'STORE_NOT_FOUND':
           _showErrorMessage(message);
-          return _navigateToRegisterStore();
+          // 매장 등록 화면은 앱에만 있다. 관리자 웹은 일반 오류로 처리한다
+          if (!kIsWeb) return _navigateToRegisterStore();
       }
 
       switch (code) {
@@ -310,7 +313,7 @@ class AppInterceptor extends Interceptor {
           baseUrl: Environment.baseApiUrl,
           connectTimeout: const Duration(seconds: 10),
           receiveTimeout: const Duration(seconds: 10),
-          contentType: ContentType.json.mimeType,
+          contentType: Headers.jsonContentType,
           headers: {'Accept': 'application/json'},
         ),
       );
@@ -395,11 +398,13 @@ class AppInterceptor extends Interceptor {
   }
 
   /// 로그인 화면으로 이동
-  void _navigateToLogin() {
-    unawaited(ref.read(authTokenManagerProvider.notifier).deleteTokens());
+  Future<void> _navigateToLogin() async {
+    // 삭제가 끝나기 전에 이동하면 라우터가 아직 로그인 상태로 보고
+    // /auth와 /admin을 오가며 오류 화면이 뜬다
+    await ref.read(authTokenManagerProvider.notifier).deleteTokens();
 
     final context = GlobalVariable.navigatorKey.currentContext;
-    if (context != null) context.go('/auth');
+    if (context != null && context.mounted) context.go('/auth');
     talker.debug('🔐 Navigate to login');
   }
 

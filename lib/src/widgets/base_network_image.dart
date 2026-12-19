@@ -1,3 +1,5 @@
+import 'package:magambell/src/widgets/web_html_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +29,15 @@ class BaseNetworkImage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (kIsWeb && imageBuilder == null) {
+      return WebHtmlImage(
+        imageUrl,
+        width: width,
+        height: height,
+        borderRadius: borderRadius,
+      );
+    }
+
     return CachedNetworkImage(
       imageUrl: imageUrl,
       imageBuilder: (context, imageProvider) => imageBuilder != null

@@ -7,7 +7,7 @@ part of 'admin_banner_list_screen.controller.dart';
 // **************************************************************************
 
 String _$adminBannerListScreenControllerHash() =>
-    r'fd44a260041604df2e13d831ce9298f4f1f6e479';
+    r'59475afc848d118aaacde77cc42ddb3fee9f9cc2';
 
 /// See also [AdminBannerListScreenController].
 @ProviderFor(AdminBannerListScreenController)

@@ -1,5 +1,5 @@
-import 'dart:io';
-
+import 'package:magambell/src/features/image/utils/x_file_image.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +15,7 @@ import 'package:magambell/src/widgets/toast_presentor.dart';
 
 class ImageUploadSection extends ConsumerStatefulWidget {
   final List<LocalImage> images;
-  final Function(List<File>) onAddImages;
+  final Function(List<XFile>) onAddImages;
   final Function(int) onRemoveImage;
 
   const ImageUploadSection({
@@ -110,7 +110,7 @@ class _ImageUploadSectionState extends ConsumerState<ImageUploadSection> {
                   borderRadius: BorderRadius.circular(MgRadius.sm),
                   border: Border.all(color: MgColorScheme.gray7),
                   image: DecorationImage(
-                    image: FileImage(localImage.file!),
+                    image: xFileImage(localImage.file!),
                     fit: BoxFit.cover,
                   ),
                 ),

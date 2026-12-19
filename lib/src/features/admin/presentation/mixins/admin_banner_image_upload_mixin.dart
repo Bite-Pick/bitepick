@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/features/admin/data/repositories/admin_repository.dart';
@@ -18,7 +17,7 @@ mixin AdminBannerImageUploadMixin {
     BuildContext context,
     WidgetRef ref, {
     required int bannerId,
-    required Future<bool> Function(File file, int bannerId) onUpload,
+    required Future<bool> Function(XFile file, int bannerId) onUpload,
     required String toastMessage,
   }) async {
     // 1. 이미지 선택

@@ -100,7 +100,7 @@ class AdminRepository {
 
   /// 입점 매장 관리 (정보 수정)
   /// 반환값: (storeUrls, goodsUrls) - url != null인 항목만 S3 업로드 필요
-  Future<({List<PresignedUrlImage> storeUrls, List<PresignedUrlImage> goodsUrls})?> manageStore(int storeId, {
+  Future<({List<PresignedUrlImage> storeUrls, List<PresignedUrlImage> goodsUrls})?> manageStore(String storeId, {
     required String storeName,
     required String address,
     required double latitude,

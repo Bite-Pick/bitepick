@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/core/config/environment.dart';
@@ -23,7 +21,7 @@ Dio apiClient(Ref ref) {
       baseUrl: Environment.baseApiUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
-      contentType: ContentType.json.mimeType,
+      contentType: Headers.jsonContentType,
       headers: {'Accept': 'application/json'},
     ),
   );

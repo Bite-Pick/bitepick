@@ -1,5 +1,6 @@
-import 'dart:io';
-
+import 'package:magambell/src/features/image/utils/file_name.dart';
+import 'package:magambell/src/features/image/utils/x_file_image.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,7 +85,7 @@ class _OwnerGoodsViewState extends ConsumerState<OwnerGoodsView> {
             Future<void> pickImages() async {
               final remaining = _maxImages - images.length;
               if (remaining <= 0) return;
-              final List<File> files;
+              final List<XFile> files;
               try {
                 files = await ImageRequester().pickMultipleFilesFromGallery();
               } catch (e, stackTrace) {
@@ -99,7 +100,7 @@ class _OwnerGoodsViewState extends ConsumerState<OwnerGoodsView> {
                 for (final file in files.take(remaining)) {
                   images.add(LocalImage(
                     id: images.length + 1,
-                    key: file.path.split('/').last,
+                    key: getFileName(file),
                     file: file,
                   ));
                 }
@@ -268,7 +269,7 @@ class _OwnerGoodsViewState extends ConsumerState<OwnerGoodsView> {
                           final isFirst = imageIndex == 0;
                           final imageDecoration = image.file != null
                               ? DecorationImage(
-                                  image: FileImage(image.file!),
+                                  image: xFileImage(image.file!),
                                   fit: BoxFit.cover,
                                 )
                               : image.uploadedUrl != null

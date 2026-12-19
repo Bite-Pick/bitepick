@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/core/router/app_router.dart';
@@ -27,7 +28,7 @@ Future<void> logout(
     if (!ok) return;
   }
 
-  PushNotification.unsubscribeFromAllTopics();
+  if (!kIsWeb) PushNotification.unsubscribeFromAllTopics();
   await ref.read(authTokenManagerProvider.notifier).deleteTokens();
   ref.invalidate(userStateProvider);
   ref.invalidate(ownerJoinInfoScreenControllerProvider);

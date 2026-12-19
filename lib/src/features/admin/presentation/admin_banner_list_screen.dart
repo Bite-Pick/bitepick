@@ -1,3 +1,4 @@
+import 'package:magambell/src/features/image/utils/file_name.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +11,6 @@ import 'package:magambell/src/features/admin/presentation/admin_banner_list_scre
 import 'package:magambell/src/features/admin/presentation/mixins/admin_banner_image_upload_mixin.dart';
 import 'package:magambell/src/features/admin/presentation/widgets/admin_banner_item.dart';
 import 'package:magambell/src/features/banner/domain/constants.dart';
-import 'package:magambell/src/features/image/domain/entities/local_image.dart';
 import 'package:magambell/src/widgets/base_appbar.dart';
 import 'package:magambell/src/widgets/base_scaffold.dart';
 import 'package:magambell/src/widgets/base_svg_icon.dart';

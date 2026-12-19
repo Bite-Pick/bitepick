@@ -18,21 +18,93 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="바이트픽 관리자">
+  <meta name="robots" content="noindex, nofollow">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="magambell">
+  <meta name="apple-mobile-web-app-title" content="바이트픽 관리자">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>magambell</title>
+  <title>바이트픽 관리자</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <!-- 관리자 웹의 주소 검색 (lib/src/features/admin/web/address_search_web.dart) -->
+  <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" defer></script>
+  <script>
+    function bitepickSearchAddress() {
+      return new Promise(function (resolve) {
+        var selected = null;
+        new daum.Postcode({
+          oncomplete: function (data) { selected = data.address; },
+          onclose: function () { resolve(selected); }
+        }).open();
+      });
+    }
+
+    // 네이버 로그인: 팝업에서 로그인하고 naver_callback.html이 access token을 돌려준다
+    function bitepickNaverLogin(clientId) {
+      return new Promise(function (resolve) {
+        var state = crypto.randomUUID();
+        var callback = new URL('naver_callback.html', document.baseURI).href;
+        var channel = new BroadcastChannel('bitepick-naver-login');
+        var timer;
+        function finish(token) {
+          clearInterval(timer);
+          channel.close();
+          resolve(token);
+        }
+        channel.onmessage = function (event) {
+          var params = new URLSearchParams(event.data);
+          if (params.get('state') !== state) return;
+          finish(params.get('access_token'));
+        };
+        var popup = window.open(
+          'https://nid.naver.com/oauth2.0/authorize?response_type=token' +
+            '&client_id=' + encodeURIComponent(clientId) +
+            '&redirect_uri=' + encodeURIComponent(callback) +
+            '&state=' + state,
+          'bitepickNaverLogin', 'width=500,height=700');
+        if (!popup) return finish(null);
+        timer = setInterval(function () {
+          // 콜백 메시지가 늦게 도착할 수 있어 잠시 기다린 뒤 취소로 처리한다
+          if (popup.closed) {
+            clearInterval(timer);
+            setTimeout(function () { finish(null); }, 500);
+          }
+        }, 500);
+      });
+    }
+
+    var bitepickMaps;
+    function bitepickLoadMaps(key) {
+      bitepickMaps = bitepickMaps || new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' +
+          encodeURIComponent(key) + '&libraries=services&autoload=false';
+        script.onload = function () { kakao.maps.load(resolve); };
+        script.onerror = function () { bitepickMaps = null; reject(new Error('maps sdk')); };
+        document.head.appendChild(script);
+      });
+      return bitepickMaps;
+    }
+
+    function bitepickGeocode(address, key) {
+      return bitepickLoadMaps(key).then(function () {
+        return new Promise(function (resolve) {
+          new kakao.maps.services.Geocoder().addressSearch(address, function (result, status) {
+            if (status !== kakao.maps.services.Status.OK || !result.length) return resolve(null);
+            resolve([Number(result[0].y), Number(result[0].x)]);
+          });
+        });
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

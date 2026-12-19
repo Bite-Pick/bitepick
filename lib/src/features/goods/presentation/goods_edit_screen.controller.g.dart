@@ -7,7 +7,7 @@ part of 'goods_edit_screen.controller.dart';
 // **************************************************************************
 
 String _$goodsEditScreenControllerHash() =>
-    r'80a1897a227fd78039b6cf791fdbc78c0363d61e';
+    r'73135c801ef5c7f46b8b642f976edebd82854a9d';
 
 /// Copied from Dart SDK
 class _SystemHash {

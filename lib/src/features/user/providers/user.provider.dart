@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:magambell/src/features/notification/domain/push_notification.dart';
 import 'package:magambell/src/features/user/data/repositories/user_repository.dart';
 import 'package:magambell/src/features/user/domain/entities/user.dart';
@@ -12,7 +13,7 @@ class UserState extends _$UserState {
     // 앱 시작시 사용자 정보 로드
     try {
       final user = await ref.read(userRepositoryProvider).getMe();
-      if (user != null) {
+      if (user != null && !kIsWeb) {
         PushNotification.subscribeToRoleTopic(user.userRole.value);
       }
       return user;

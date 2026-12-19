@@ -19,7 +19,7 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$LocalImage {
   int get id => throw _privateConstructorUsedError;
   String get key => throw _privateConstructorUsedError;
-  File? get file =>
+  XFile? get file =>
       throw _privateConstructorUsedError; // 이미 업로드된 이미지의 경우 null일 수 있음
   String? get uploadedUrl => throw _privateConstructorUsedError;
 
@@ -37,7 +37,7 @@ abstract class $LocalImageCopyWith<$Res> {
     $Res Function(LocalImage) then,
   ) = _$LocalImageCopyWithImpl<$Res, LocalImage>;
   @useResult
-  $Res call({int id, String key, File? file, String? uploadedUrl});
+  $Res call({int id, String key, XFile? file, String? uploadedUrl});
 }
 
 /// @nodoc
@@ -73,7 +73,7 @@ class _$LocalImageCopyWithImpl<$Res, $Val extends LocalImage>
             file: freezed == file
                 ? _value.file
                 : file // ignore: cast_nullable_to_non_nullable
-                      as File?,
+                      as XFile?,
             uploadedUrl: freezed == uploadedUrl
                 ? _value.uploadedUrl
                 : uploadedUrl // ignore: cast_nullable_to_non_nullable
@@ -93,7 +93,7 @@ abstract class _$$LocalImageImplCopyWith<$Res>
   ) = __$$LocalImageImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int id, String key, File? file, String? uploadedUrl});
+  $Res call({int id, String key, XFile? file, String? uploadedUrl});
 }
 
 /// @nodoc
@@ -128,7 +128,7 @@ class __$$LocalImageImplCopyWithImpl<$Res>
         file: freezed == file
             ? _value.file
             : file // ignore: cast_nullable_to_non_nullable
-                  as File?,
+                  as XFile?,
         uploadedUrl: freezed == uploadedUrl
             ? _value.uploadedUrl
             : uploadedUrl // ignore: cast_nullable_to_non_nullable
@@ -153,7 +153,7 @@ class _$LocalImageImpl extends _LocalImage {
   @override
   final String key;
   @override
-  final File? file;
+  final XFile? file;
   // 이미 업로드된 이미지의 경우 null일 수 있음
   @override
   final String? uploadedUrl;
@@ -191,7 +191,7 @@ abstract class _LocalImage extends LocalImage {
   const factory _LocalImage({
     required final int id,
     required final String key,
-    final File? file,
+    final XFile? file,
     final String? uploadedUrl,
   }) = _$LocalImageImpl;
   const _LocalImage._() : super._();
@@ -201,7 +201,7 @@ abstract class _LocalImage extends LocalImage {
   @override
   String get key;
   @override
-  File? get file; // 이미 업로드된 이미지의 경우 null일 수 있음
+  XFile? get file; // 이미 업로드된 이미지의 경우 null일 수 있음
   @override
   String? get uploadedUrl;
 

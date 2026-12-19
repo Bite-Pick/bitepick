@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:magambell/src/core/utils/inquiry_button.dart';
@@ -16,7 +17,8 @@ class OwnerMoreButton extends ConsumerWidget {
     final List<(String, String)> menus = [
       ('logout', '로그아웃'),
       ('support', '고객센터'),
-      if (showWithdraw) ('withdraw', '회원탈퇴'),
+      // 관리자 웹에서는 탈퇴를 제공하지 않는다
+      if (showWithdraw && !kIsWeb) ('withdraw', '회원탈퇴'),
     ];
     return PopupMenuButton<String>(
       icon: child == null ? BaseSvgIcon.moreVertical() : null,

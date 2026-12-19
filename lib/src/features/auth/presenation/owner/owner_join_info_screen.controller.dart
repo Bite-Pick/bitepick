@@ -1,6 +1,6 @@
+import 'package:magambell/src/features/image/utils/file_name.dart';
+import 'package:image_picker/image_picker.dart';
 import 'dart:async';
-import 'dart:io';
-
 import 'package:dartx/dartx.dart';
 import 'package:dio/dio.dart';
 import 'package:magambell/src/core/config/environment.dart';
@@ -69,13 +69,13 @@ class OwnerJoinInfoScreenController extends _$OwnerJoinInfoScreenController {
   }
 
   // 로컬 이미지 추가
-  void addLocalImages(List<File> files) {
+  void addLocalImages(List<XFile> files) {
     talker.info('[Image] Adding ${files.length} images');
     final newImages = <LocalImage>[];
     var currentId = localImages.length + 1; // 1부터 시작 (서버와 매칭)
 
     for (final file in files) {
-      final fileName = file.path.split('/').last;
+      final fileName = getFileName(file);
       newImages.add(LocalImage(id: currentId, key: fileName, file: file));
       talker.debug('[Image] Added image #$currentId: $fileName');
       currentId++;

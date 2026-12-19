@@ -1,11 +1,10 @@
-import 'dart:io';
-
+import 'package:magambell/src/features/image/utils/file_name.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:magambell/src/core/utils/talker_instance.dart';
 import 'package:magambell/src/features/admin/data/repositories/admin_repository.dart';
 import 'package:magambell/src/features/banner/domain/entities/banner_image.dart';
 import 'package:magambell/src/features/image/data/repositories/presigned_image_repository.dart';
 import 'package:magambell/src/features/image/domain/entities/image_upload_response.dart';
-import 'package:magambell/src/features/image/domain/entities/local_image.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -32,7 +31,7 @@ class AdminBannerListScreenController
   }
 
   /// 배너 등록 (새로운 배너)
-  Future<bool> registerBanner(File file, int id) async {
+  Future<bool> registerBanner(XFile file, int id) async {
     return _uploadBanner(
       file: file,
       id: id,
@@ -41,7 +40,7 @@ class AdminBannerListScreenController
   }
 
   /// 배너 이미지 수정 (기존 배너)
-  Future<bool> editBanner(File file, int bannerId) async {
+  Future<bool> editBanner(XFile file, int bannerId) async {
     return _uploadBanner(
       file: file,
       id: bannerId,
@@ -53,7 +52,7 @@ class AdminBannerListScreenController
 
   /// 공통 업로드 로직
   Future<bool> _uploadBanner({
-    required File file,
+    required XFile file,
     required int id,
     required Future<BannerImage?> Function(int id, String key) getPresignedUrl,
   }) async {
@@ -63,7 +62,7 @@ class AdminBannerListScreenController
       talker.debug('[Banner] Starting upload for ID: $id');
 
       // 1. Presigned URL 요청
-      final bannerImage = await getPresignedUrl(id, _getFileName(file));
+      final bannerImage = await getPresignedUrl(id, getFileName(file));
       if (bannerImage == null) {
         talker.error('[Banner] Failed to get presigned URL for ID: $id');
         state = state.copyWith(isProgress: false, uploadingId: null);
@@ -104,7 +103,4 @@ class AdminBannerListScreenController
       return false;
     }
   }
-
-  /// 파일명 추출
-  String _getFileName(File file) => file.path.split('/').last;
 }
