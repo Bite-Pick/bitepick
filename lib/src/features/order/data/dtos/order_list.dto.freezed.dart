@@ -32,6 +32,7 @@ mixin _$OrderListDTO {
   String? get payType => throw _privateConstructorUsedError;
   String? get easyPayProvider => throw _privateConstructorUsedError;
   String? get pickupTime => throw _privateConstructorUsedError;
+  String? get completedAt => throw _privateConstructorUsedError;
   double? get latitude => throw _privateConstructorUsedError;
   double? get longitude => throw _privateConstructorUsedError;
   String? get memo => throw _privateConstructorUsedError;
@@ -68,6 +69,7 @@ abstract class $OrderListDTOCopyWith<$Res> {
     String? payType,
     String? easyPayProvider,
     String? pickupTime,
+    String? completedAt,
     double? latitude,
     double? longitude,
     String? memo,
@@ -103,6 +105,7 @@ class _$OrderListDTOCopyWithImpl<$Res, $Val extends OrderListDTO>
     Object? payType = freezed,
     Object? easyPayProvider = freezed,
     Object? pickupTime = freezed,
+    Object? completedAt = freezed,
     Object? latitude = freezed,
     Object? longitude = freezed,
     Object? memo = freezed,
@@ -156,6 +159,10 @@ class _$OrderListDTOCopyWithImpl<$Res, $Val extends OrderListDTO>
                 ? _value.pickupTime
                 : pickupTime // ignore: cast_nullable_to_non_nullable
                       as String?,
+            completedAt: freezed == completedAt
+                ? _value.completedAt
+                : completedAt // ignore: cast_nullable_to_non_nullable
+                      as String?,
             latitude: freezed == latitude
                 ? _value.latitude
                 : latitude // ignore: cast_nullable_to_non_nullable
@@ -207,6 +214,7 @@ abstract class _$$OrderListDTOImplCopyWith<$Res>
     String? payType,
     String? easyPayProvider,
     String? pickupTime,
+    String? completedAt,
     double? latitude,
     double? longitude,
     String? memo,
@@ -241,6 +249,7 @@ class __$$OrderListDTOImplCopyWithImpl<$Res>
     Object? payType = freezed,
     Object? easyPayProvider = freezed,
     Object? pickupTime = freezed,
+    Object? completedAt = freezed,
     Object? latitude = freezed,
     Object? longitude = freezed,
     Object? memo = freezed,
@@ -294,6 +303,10 @@ class __$$OrderListDTOImplCopyWithImpl<$Res>
             ? _value.pickupTime
             : pickupTime // ignore: cast_nullable_to_non_nullable
                   as String?,
+        completedAt: freezed == completedAt
+            ? _value.completedAt
+            : completedAt // ignore: cast_nullable_to_non_nullable
+                  as String?,
         latitude: freezed == latitude
             ? _value.latitude
             : latitude // ignore: cast_nullable_to_non_nullable
@@ -338,6 +351,7 @@ class _$OrderListDTOImpl extends _OrderListDTO {
     this.payType,
     this.easyPayProvider,
     this.pickupTime,
+    this.completedAt,
     this.latitude,
     this.longitude,
     this.memo,
@@ -393,6 +407,8 @@ class _$OrderListDTOImpl extends _OrderListDTO {
   @override
   final String? pickupTime;
   @override
+  final String? completedAt;
+  @override
   final double? latitude;
   @override
   final double? longitude;
@@ -407,7 +423,7 @@ class _$OrderListDTOImpl extends _OrderListDTO {
 
   @override
   String toString() {
-    return 'OrderListDTO(orderId: $orderId, orderStatus: $orderStatus, createdAt: $createdAt, storeId: $storeId, storeName: $storeName, imageUrls: $imageUrls, goodsList: $goodsList, reviewIds: $reviewIds, payType: $payType, easyPayProvider: $easyPayProvider, pickupTime: $pickupTime, latitude: $latitude, longitude: $longitude, memo: $memo, discount: $discount, address: $address, isReviewWritten: $isReviewWritten)';
+    return 'OrderListDTO(orderId: $orderId, orderStatus: $orderStatus, createdAt: $createdAt, storeId: $storeId, storeName: $storeName, imageUrls: $imageUrls, goodsList: $goodsList, reviewIds: $reviewIds, payType: $payType, easyPayProvider: $easyPayProvider, pickupTime: $pickupTime, completedAt: $completedAt, latitude: $latitude, longitude: $longitude, memo: $memo, discount: $discount, address: $address, isReviewWritten: $isReviewWritten)';
   }
 
   @override
@@ -440,6 +456,8 @@ class _$OrderListDTOImpl extends _OrderListDTO {
                 other.easyPayProvider == easyPayProvider) &&
             (identical(other.pickupTime, pickupTime) ||
                 other.pickupTime == pickupTime) &&
+            (identical(other.completedAt, completedAt) ||
+                other.completedAt == completedAt) &&
             (identical(other.latitude, latitude) ||
                 other.latitude == latitude) &&
             (identical(other.longitude, longitude) ||
@@ -467,6 +485,7 @@ class _$OrderListDTOImpl extends _OrderListDTO {
     payType,
     easyPayProvider,
     pickupTime,
+    completedAt,
     latitude,
     longitude,
     memo,
@@ -502,6 +521,7 @@ abstract class _OrderListDTO extends OrderListDTO {
     final String? payType,
     final String? easyPayProvider,
     final String? pickupTime,
+    final String? completedAt,
     final double? latitude,
     final double? longitude,
     final String? memo,
@@ -536,6 +556,8 @@ abstract class _OrderListDTO extends OrderListDTO {
   String? get easyPayProvider;
   @override
   String? get pickupTime;
+  @override
+  String? get completedAt;
   @override
   double? get latitude;
   @override
