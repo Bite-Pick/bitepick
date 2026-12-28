@@ -10,6 +10,7 @@ import 'package:magambell/src/core/theme/mg_text_style.dart';
 import 'package:magambell/src/features/home/presentation/widgets/home_app_bar.dart';
 import 'package:magambell/src/features/home/presentation/widgets/home_banners_view.dart';
 import 'package:magambell/src/features/home/presentation/widgets/home_update_banner.dart';
+import 'package:magambell/src/features/review/presentation/review_reminder_popup.dart';
 import 'package:magambell/src/widgets/base_svg_icon.dart';
 import 'package:magambell/src/features/home/presentation/home_screen.controller.dart';
 import 'package:magambell/src/features/home/presentation/widgets/home_filter_bar.dart';
@@ -35,6 +36,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     super.initState();
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showReviewReminderIfNeeded(context, ref);
+    });
   }
 
   @override
@@ -49,6 +53,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // 설정 화면에서 위치 권한을 허용하고 돌아온 경우 목록을 다시 불러온다.
     if (state == AppLifecycleState.resumed) {
       ref.read(homeScreenControllerProvider.notifier).recheckLocation();
+      showReviewReminderIfNeeded(context, ref, refresh: true);
     }
   }
 

@@ -13,6 +13,10 @@ class SharedPreferenceKey {
 
   /// 오픈 요청한 지역
   static const requestedRegion = 'requestedRegion';
+  
+  /// 리뷰 리마인드 팝업
+  static const reviewReminderCount = 'reviewReminderCount';
+  static const reviewREminderLastDate = 'reviewReminderLastDate';
 }
 
 /// 실제 데이터 IO 하는부분
@@ -134,5 +138,25 @@ class SharedPreferenceStore {
     } catch (e) {
       log('Error clearing requested region: $e');
     }
+  }
+
+  /// 리뷰 리마인드 팝업
+  Future<int> getReviewReminderCount(String orderId) async =>
+      (await _sharedPreferences)
+          .getInt('${SharedPreferenceKey.reviewReminderCount}_$orderId') ?? 0;
+
+  Future<String?> getReviewReminderLastDate() async =>
+      (await _sharedPreferences)
+          .getString(SharedPreferenceKey.reviewREminderLastDate);
+
+  Future<void> setReviewReminderCount(String orderId, int count) async =>
+      (await _sharedPreferences)
+          .setInt('${SharedPreferenceKey.reviewReminderCount}_$orderId', count);
+  Future<void> saveReviewReminderShown(String orderId, String today) async {
+    final prefs = await _sharedPreferences;
+    final count = await getReviewReminderCount(orderId);
+    await prefs.setInt(
+      '${SharedPreferenceKey.reviewReminderCount}_$orderId', count + 1);
+    await prefs.setString(SharedPreferenceKey.reviewREminderLastDate, today);
   }
 }
