@@ -149,14 +149,19 @@ class SharedPreferenceStore {
       (await _sharedPreferences)
           .getString(SharedPreferenceKey.reviewREminderLastDate);
 
-  Future<void> setReviewReminderCount(String orderId, int count) async =>
+  Future<bool> setReviewReminderCount(String orderId, int count) async =>
       (await _sharedPreferences)
           .setInt('${SharedPreferenceKey.reviewReminderCount}_$orderId', count);
+  
   Future<void> saveReviewReminderShown(String orderId, String today) async {
     final prefs = await _sharedPreferences;
     final count = await getReviewReminderCount(orderId);
-    await prefs.setInt(
+    final isCountSaved = await prefs.setInt(
       '${SharedPreferenceKey.reviewReminderCount}_$orderId', count + 1);
-    await prefs.setString(SharedPreferenceKey.reviewREminderLastDate, today);
+    final isDateSaved = await prefs.setString(
+      SharedPreferenceKey.reviewREminderLastDate, today);
+    if (!isCountSaved || !isDateSaved) {
+      throw StateError('리뷰 리마인드 노출 기록 저장 실패');
+    }
   }
 }

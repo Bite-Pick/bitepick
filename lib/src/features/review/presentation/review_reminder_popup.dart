@@ -18,7 +18,7 @@ import 'package:magambell/src/features/user/providers/user.provider.dart';
 const _maxCountPerOrder = 2;
 bool _isRunning = false;
 
-Future<void> excludeFromReviewReminder(String orderId) =>
+Future<bool> excludeFromReviewReminder(String orderId) =>
     SharedPreferenceStore().setReviewReminderCount(orderId, _maxCountPerOrder);
 
 Future<void> showReviewReminderIfNeeded(
@@ -47,7 +47,7 @@ Future<void> showReviewReminderIfNeeded(
     if (ModalRoute.of(context)?.isCurrent != true) return;
 
     await store.saveReviewReminderShown(order.orderId, today);
-    if (!context.mounted) return;
+    if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) return;
 
     final analytics = AnalyticsService();
     unawaited(analytics.logReviewReminderPopup('shown'));

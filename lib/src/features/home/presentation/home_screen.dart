@@ -36,9 +36,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     super.initState();
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) showReviewReminderIfNeeded(context, ref);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkReviewReminder());
   }
 
   @override
@@ -53,8 +51,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // 설정 화면에서 위치 권한을 허용하고 돌아온 경우 목록을 다시 불러온다.
     if (state == AppLifecycleState.resumed) {
       ref.read(homeScreenControllerProvider.notifier).recheckLocation();
-      showReviewReminderIfNeeded(context, ref, refresh: true);
+      _checkReviewReminder(refresh: true);
     }
+  }
+
+  void _checkReviewReminder({bool refresh = false}) {
+    if (!mounted) return;
+    if (ref.read(navigatorControllerProvider).tabIndex != 0) return;
+    showReviewReminderIfNeeded(context, ref, refresh: refresh);
   }
 
   void _onScroll() {
@@ -67,6 +71,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   Widget build(BuildContext context) {
     final controllerStateAsync = ref.watch(homeScreenControllerProvider);
+    ref.listen(
+      navigatorControllerProvider.select((state) => state.tabIndex),
+      (prev, next) {
+        if (prev != 0 && next == 0) _checkReviewReminder();
+      },
+    );
 
     return PopScope(
       canPop: false,
