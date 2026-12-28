@@ -38,8 +38,10 @@ Future<void> showReviewReminderIfNeeded(
     if (await store.getReviewReminderLastDate() == today) return;
     if (!context.mounted) return;
 
+    // 복귀 시에는 최신 목록을 직접 조회한다. 공유 provider를 갱신하면
+    // 조회 실패가 주문 내역 화면의 에러로 이어진다.
     final orders = refresh
-        ? await ref.refresh(userOrdersProvider().future)
+        ? await ref.read(orderRepositoryProvider).getUserOrders()
         : await ref.read(userOrdersProvider().future);
     final order = await _findTarget(orders, store);
     if (order == null || !context.mounted) return;
