@@ -13,7 +13,7 @@ import 'package:magambell/src/features/order/domain/entities/order_guest_status.
 import 'package:magambell/src/features/order/domain/entities/order_list_item_state.dart';
 import 'package:magambell/src/features/order/presentation/widget/order_detail_info_dialog.dart';
 import 'package:magambell/src/features/order/presentation/widget/order_info_item.dart';
-import 'package:magambell/src/features/review/presentation/reivew_register_screen.dart';
+import 'package:magambell/src/features/review/presentation/review_register_screen.dart';
 import 'package:magambell/src/widgets/base_svg_icon.dart';
 import 'package:magambell/src/widgets/mg_alert_dialog.dart';
 import 'package:magambell/src/widgets/mg_button.dart';
@@ -136,7 +136,7 @@ class _OrderListItemState extends ConsumerState<OrderListItem> {
                   final result = await ReviewRegisterRoute(
                     orderGoodsId: widget.order.orderGoodsId!,
                   ).push(context);
-                  if (result) ref.invalidate(userOrdersProvider());
+                  if (result == true) ref.invalidate(userOrdersProvider());
                 },
                 content: Text("리뷰쓰기").sm(),
                 padding: Gutter.hxs,

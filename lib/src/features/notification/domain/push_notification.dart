@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,6 +6,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:magambell/services/analytics_service.dart';
+import 'package:magambell/src/features/order/data/repositories/order_repository.dart';
+import 'package:magambell/src/features/review/presentation/review_register_screen.dart';
+import 'package:magambell/src/features/review/presentation/review_reminder_popup.dart';
 import 'package:magambell/src/core/navigator/navigator_controller.dart';
 import 'package:magambell/src/core/router/app_router.dart';
 import 'package:magambell/src/core/utils/talker_instance.dart';
@@ -173,6 +178,11 @@ class PushNotification {
       return;
     }
 
+    if (type == 'REVIEW_REMINDER') {
+      unawaited(_openReviewFromPush(data));
+      return;
+    }
+
     if (type == 'ORDER') {
       final container = ProviderScope.containerOf(context);
       final user = container.read(userStateProvider).asData?.value;
@@ -182,6 +192,40 @@ class PushNotification {
         GoRouter.of(context).go(MainRoute().location);
         container.read(navigatorControllerProvider.notifier).changeTabIndex(1);
       }
+    }
+  }
+
+  /// 리뷰 리마인드 푸시 -> 리뷰 작성 화면
+  static Future<void> _openReviewFromPush(Map<String, dynamic> data) async {
+    final orderId = data['orderId'] as String?;
+    final orderGoodsId = data['orderGoodsId'] as String?;
+    if (orderId == null || orderGoodsId == null) return;
+
+    try {
+      final context = GlobalVariable.navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      final container = ProviderScope.containerOf(context);
+
+      final user = await container.read(userStateProvider.future);
+      if (user?.userRole != UserRole.customer) return;
+
+      try {
+        if (!await excludeFromReviewReminder(orderId)) {
+          talker.warning('[FCM] 리뷰 리마인드 팝업 제외 저장 실패: $orderId');
+        }
+      } catch (e, s) {
+        talker.warning('[FCM] 리뷰 리마인드 팝업 제외 저장 실패: $orderId', e, s);
+      }
+
+      unawaited(AnalyticsService().logReviewReminderPushOpened());
+
+      if (!context.mounted) return;
+      final written = await ReviewRegisterRoute(
+        orderGoodsId: orderGoodsId,
+      ).push<bool>(context);
+      if (written == true) container.invalidate(userOrdersProvider());
+    } catch (e, s) {
+      talker.error('[FCM] 리뷰 리마인드 푸시 처리 실패', e, s);
     }
   }
 

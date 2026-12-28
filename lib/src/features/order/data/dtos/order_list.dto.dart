@@ -20,6 +20,7 @@ class OrderListDTO with _$OrderListDTO {
     String? payType,
     String? easyPayProvider,
     String? pickupTime,
+    String? completedAt,
     double? latitude,
     double? longitude,
     String? memo,

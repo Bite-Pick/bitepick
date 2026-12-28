@@ -91,6 +91,16 @@ class AnalyticsService {
     );
   }
 
+  /// 리뷰 리마인드 팝업 action: 'shown' | 'clicked' | 'dismissed'
+  Future<void> logReviewReminderPopup(String action) async {
+    await _analytics.logEvent(name: 'review_reminder_popup_$action');
+  }
+
+  /// 리뷰 리마인드 푸시 알림
+  Future<void> logReviewReminderPushOpened() async {
+    await _analytics.logEvent(name: 'review_reminder_push_opened');
+  }
+
   // ─── 사장님 (Merchant) ─────────────────────────────────────────────
 
   /// 바이트백 등록 완료 시
