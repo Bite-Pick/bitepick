@@ -209,9 +209,14 @@ class PushNotification {
       final user = await container.read(userStateProvider.future);
       if (user?.userRole != UserRole.customer) return;
 
-      if (!await excludeFromReviewReminder(orderId)) {
-        talker.warning('[FCM] 리뷰 리마인드 팝업 제외 저장 실패: $orderId');
-      };
+      try {
+        if (!await excludeFromReviewReminder(orderId)) {
+          talker.warning('[FCM] 리뷰 리마인드 팝업 제외 저장 실패: $orderId');
+        }
+      } catch (e, s) {
+        talker.warning('[FCM] 리뷰 리마인드 팝업 제외 저장 실패: $orderId', e, s);
+      }
+
       unawaited(AnalyticsService().logReviewReminderPushOpened());
 
       if (!context.mounted) return;
